@@ -4,8 +4,8 @@
 
 - Course Project, October 2026 (COURSE PROJECT-OCT 2026.pdf), pp. 1–3, is the primary source for the Group 1, 5 and 9 assignment and tourist testing page.
 - The supplied Group 1 master prompt adds project requirements and implementation details. The review instructions further specify the external requests and proposed permissions.
-- The teacher's PDF permits REST or SOAP, names PHP or Java, requires a database connection such as MySQL and prohibits frameworks. The user separately confirmed that the teacher approved Node.js.
-- The selected implementation is a REST API using Node.js with its built-in HTTP module, MySQL with mysql2, and HTML, CSS and vanilla JavaScript with Fetch for client-server communication. No Express or other backend framework will be used. These choices include project decisions beyond the PDF.
+- The teacher's PDF permits REST or SOAP, names PHP or Java, requires a database connection such as MySQL and prohibits frameworks.
+- The final project decision is Core PHP with custom functions and classes, REST, PDO for MySQL, native PHP sessions and password hashing, and HTML, CSS and vanilla JavaScript with Fetch. No backend or frontend frameworks or ORM will be used. XAMPP and Apache are selected for local development. These choices include project decisions beyond the PDF.
 
 ## 2. Project overview
 
@@ -81,7 +81,7 @@ The source column distinguishes teacher requirements from project additions and 
 | --- | --- | --- |
 | NFR-01 | Use web services with client-server communication and a database connection. REST or SOAP is permitted. | PDF p. 1 |
 | NFR-02 | Avoid frameworks and implement application classes and methods directly. | PDF p. 1 |
-| NFR-03 | Use the selected Node.js HTTP, REST, MySQL, mysql2, HTML, CSS, vanilla JavaScript and Fetch stack. | Project decision; Node.js approval reported by user |
+| NFR-03 | Use Core PHP, REST, MySQL, PDO, native PHP sessions and password hashing, HTML, CSS, vanilla JavaScript and Fetch. | Final project technology decision |
 | NFR-04 | Hash passwords, protect restricted operations, validate inputs and use parameterized SQL. | Master prompt |
 | NFR-05 | Handle booking capacity safely, including concurrent booking attempts. | Master prompt capacity requirement; concurrency is a design implication |
 | NFR-06 | Provide responsive interfaces, consistent HTTP status codes, tests and documentation. | Master prompt |
@@ -122,7 +122,7 @@ The tour service owns tour data and its booking workflow. Hotel rooms, restauran
 
 ## 13. Assumptions, dependencies and open questions
 
-- Node.js is approved by the instructor as reported by the user. MySQL and a local Node.js runtime will be needed for implementation and testing.
+- Use XAMPP with Apache, PHP and MySQL locally. Prepare for compatible PHP/MySQL shared hosting with HTTPS where available. No hosting provider has been selected.
 - Which hotel groups are the correct providers? The PDF lists Groups 2 and 6 on p. 1 and Groups 2 and 4 on p. 3.
 - Does travel-agency ticket booking require a separate external travel-agency service, and who provides it?
 - What are the exact Tour Guide permissions, including ownership of plans, assignment and access to participant details?

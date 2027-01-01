@@ -8,10 +8,11 @@ These diagrams describe the proposed Phase 3 design. Database details are refine
 flowchart LR
     Staff[Admin, Manager, Tour Guide] --> UI[Tour Management frontend]
     Tourist[Customer / Tourist] --> TW[Tourist testing website]
-    UI -->|HTTP JSON via Fetch| API[Tour Management REST API]
+    UI -->|HTTP JSON via Fetch| API[Tour Management Core PHP REST API]
     TW -->|HTTP JSON via Fetch| API
     Other[Other group clients] -->|Authorized REST requests| API
-    API --> DB[(MySQL)]
+    API --> PDO[PDO connection]
+    PDO --> DB[(MySQL)]
     API --> Integration[External service clients]
     Integration --> Hotel[Hotel provider]
     Integration --> Restaurant[Restaurant provider]
@@ -83,22 +84,23 @@ For creation, ownership is assigned to the authenticated guide. Deletion must re
 sequenceDiagram
     actor User
     participant UI as Web interface
-    participant API as REST API
-    participant DB as MySQL
+    participant API as Core PHP REST API
+    participant DB as MySQL via PDO
+    participant Session as PHP session storage
     User->>UI: Enter credentials
     UI->>API: Submit login
     API->>DB: Find user and password hash
     DB-->>API: User record
-    API->>API: Verify password
+    API->>API: Verify password with password_verify
     alt Valid credentials
-        API->>DB: Store session token hash
-        API-->>UI: Set secure session cookie
+        API->>Session: Regenerate session ID and store user identity
+        API-->>UI: Set session cookie
     else Invalid credentials
         API-->>UI: Return 401
     end
 ```
 
-The proposed session strategy uses an opaque random token in an HttpOnly cookie, a server-side session record and CSRF protection for state-changing requests. Use Secure cookies over HTTPS and invalidate the session on logout.
+Use native PHP sessions with HttpOnly and SameSite cookie settings, Secure cookies over HTTPS, and CSRF protection for state-changing requests. Invalidate the session on logout.
 
 ## 6. Booking sequence
 
@@ -162,7 +164,6 @@ classDiagram
     class GuideAssignment
     class Booking
     class Participant
-    class Session
     class BookingService
     class ProviderClient {
       <<interface>>
@@ -172,7 +173,6 @@ classDiagram
     class RestaurantServiceClient
     class TaxiServiceClient
     User "1" --> "0..1" GuideProfile
-    User "1" --> "0..*" Session
     GuideProfile "1" --> "0..*" TourPlan : owns
     TourPlan "1" --> "0..*" TourPackage
     TourPackage "0..*" --> "0..*" Place
@@ -196,7 +196,6 @@ This is a logical class view. The interface describes a common client contract; 
 ```mermaid
 erDiagram
     USERS ||--o| GUIDE_PROFILES : has
-    USERS ||--o{ SESSIONS : owns
     GUIDE_PROFILES ||--o{ TOUR_PLANS : owns
     TOUR_PLANS ||--o{ TOUR_PACKAGES : contains
     TOUR_PACKAGES ||--o{ PACKAGE_PLACES : includes
@@ -217,12 +216,6 @@ erDiagram
       bigint id PK
       bigint user_id FK,UK
       text professional_details
-    }
-    SESSIONS {
-      bigint id PK
-      bigint user_id FK
-      string token_hash UK
-      datetime expires_at
     }
     PLACES {
       bigint id PK
@@ -275,13 +268,13 @@ The ERD shows core relationships and selected attributes. Phase 4 defines comple
 
 ```mermaid
 flowchart LR
-    Client[Browser or group client] --> Router[HTTP router]
+    Client[Browser or group client] --> Apache[Apache or hosting web server]
+    Apache --> Router[Core PHP router]
     Router --> Middleware[Parsing, authentication and authorization]
     Middleware --> Controller[Controller]
     Controller --> Service[Domain service]
-    Service --> Model[Parameterized query layer]
-    Model --> Pool[MySQL connection pool]
-    Pool --> DB[(MySQL)]
+    Service --> Model[PDO prepared statements]
+    Model --> DB[(MySQL)]
     Service --> ClientLayer[External provider client]
     ClientLayer --> Provider[External API]
 ```

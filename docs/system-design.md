@@ -6,11 +6,11 @@ This is the proposed Phase 3 design for the requirements in [Requirements Analys
 
 ## Architecture decisions
 
-- Use Node.js built-in HTTP routing, middleware and controllers. Services hold business rules, and the query layer uses mysql2 with parameterized SQL.
+- Use Core PHP routing, request handling and controllers built from custom functions and classes. Services hold business rules, and the query layer uses PDO prepared statements for MySQL.
 - The Tour Management frontend and separate tourist website communicate with the REST API using Fetch.
 - A tour plan belongs to a guide. Packages describe offerings under a plan and associate with places. A schedule represents a dated occurrence of a package.
 - Assign guides to schedules so participants can be scoped to the guide's assigned tours. Customers book a schedule and submit participant information.
-- Use server-side sessions with opaque tokens and role checks. The proposed session and CSRF approach is shown in the authentication diagram.
+- Use native PHP sessions and role checks. Verify passwords with password_verify, hash with password_hash, and regenerate the session ID after login. Protect state-changing requests with CSRF tokens and configure secure cookie attributes.
 - Keep hotel, restaurant and taxi clients separate. Their contracts must be confirmed before connecting. Travel-agency ticket booking has its own unresolved provider requirement.
 
 These are design choices. Guide permissions and ownership require confirmation as noted in the requirements analysis.
@@ -56,7 +56,7 @@ Use JSON request and response bodies, HTTP methods appropriate to each operation
 
 ## Data design
 
-The conceptual ERD includes users, guide profiles, sessions, places, plans, packages, schedules, assignments, bookings and participants. Package-place links represent the many-to-many relationship between packages and places. Guide assignments link guides to schedules. The ERD is a starting point for Phase 4 normalization and constraints.
+The conceptual ERD includes users, guide profiles, places, plans, packages, schedules, assignments, bookings and participants. PHP manages sessions through its native session mechanism. Package-place links represent the many-to-many relationship between packages and places. Guide assignments link guides to schedules. The ERD is a starting point for Phase 4 normalization and constraints.
 
 ## Open questions and dependencies
 
@@ -65,6 +65,12 @@ The conceptual ERD includes users, guide profiles, sessions, places, plans, pack
 - Confirm guide ownership, assignment permissions and access to participant information.
 - Obtain provider endpoints, authentication methods, data formats, availability and safe retry behavior from each group.
 - Confirm booking status rules and cancellation policies during detailed design.
+
+## Deployment environments
+
+Local development uses XAMPP with Apache, PHP, MySQL and phpMyAdmin. Store the project under htdocs and access it through localhost. Keep secrets outside the web-accessible directory where possible.
+
+Online deployment will use compatible PHP/MySQL shared hosting if approved. Create the database through its control panel, import the SQL export and configure private database credentials separately. Serve the frontend and API under the same account and use HTTPS when available. No hosting provider has been selected and no deployment or account registration is authorized.
 
 ## Verification scope
 
