@@ -33,7 +33,7 @@ Permissions in this table are proposed where the PDF is silent. Travel-agency ti
 
 ## Booking rules
 
-Validate the requested schedule and participant count on the server. Within a MySQL transaction, lock the schedule row, check capacity against active bookings and insert the booking and participant records if space remains. Commit only on success. Cancellation and status changes must use the same lock and maintain consistent capacity accounting. Phase 4 will specify statuses, constraints and deletion behavior.
+Validate the requested schedule and participant count on the server. Within a MySQL transaction, lock the schedule row, check capacity against active bookings and insert the booking and participant records if space remains. Commit only on success. Cancellation and status changes must use the same lock and maintain consistent capacity accounting. The proposed statuses, constraints and deletion behavior are documented in [Database design](database-design.md).
 
 ## REST API organization
 
@@ -56,7 +56,7 @@ Use JSON request and response bodies, HTTP methods appropriate to each operation
 
 ## Data design
 
-The conceptual ERD includes users, guide profiles, places, plans, packages, schedules, assignments, bookings and participants. PHP manages sessions through its native session mechanism. Package-place links represent the many-to-many relationship between packages and places. Guide assignments link guides to schedules. The ERD is a starting point for Phase 4 normalization and constraints.
+The conceptual ERD includes users, guide profiles, places, plans, packages, schedules, assignments, bookings and participants. PHP manages sessions through its native session mechanism. Package-place links represent the many-to-many relationship between packages and places. Guide assignments link guides to schedules. The [Phase 4 database design](database-design.md) defines the normalized tables, constraints and capacity transaction rules.
 
 ## Open questions and dependencies
 

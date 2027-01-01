@@ -8,13 +8,15 @@ The final stack is Core PHP with PDO and native PHP sessions, MySQL, and HTML, C
 
 ## Status
 
-Repository setup, requirements analysis and the proposed system design are documented. The design now reflects the Core PHP decision. Application code, database setup and integration contracts remain pending.
+Repository setup, requirements analysis, system design and the database schema are documented. Application code and external integration contracts remain pending.
 
 ## Documentation
 
 - [Group 1 requirements analysis](docs/requirements-analysis.md)
 - [System analysis and design](docs/system-design.md)
 - [Technology migration plan](docs/technology-migration-plan.md)
+- [Database design](docs/database-design.md)
+- [MySQL schema](database/tour_management.sql)
 
 ## Configuration
 

@@ -40,4 +40,4 @@ The following locations contained the previous plan before this documentation up
 
 ## Approval boundary
 
-The technology and architecture documentation has been updated. The proposed implementation and configuration changes above await approval. No backend code, database schema, hosting account or deployment has been created as part of this update.
+The technology and architecture documentation was approved and committed in 98c69f7. Phase 4 documents the database schema. Backend configuration and implementation remain pending. Hosting registration and deployment require separate permission.

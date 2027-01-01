@@ -124,7 +124,7 @@ sequenceDiagram
     end
 ```
 
-All booking creation, cancellation and relevant status changes must coordinate on the same schedule lock. The active statuses and precise transaction rules are finalized in Phase 4.
+All booking creation, cancellation and relevant status changes must coordinate on the same schedule lock. The proposed active statuses and transaction rules are documented in [Database design](../database-design.md).
 
 ## 7. External service sequence
 
@@ -231,8 +231,9 @@ erDiagram
     TOUR_PACKAGES {
       bigint id PK
       bigint plan_id FK
-      decimal price
-      int duration
+      decimal price_per_person
+      string currency
+      int duration_minutes
     }
     PACKAGE_PLACES {
       bigint package_id PK,FK
@@ -244,6 +245,7 @@ erDiagram
       datetime starts_at
       datetime ends_at
       int capacity
+      string status
     }
     GUIDE_ASSIGNMENTS {
       bigint schedule_id PK,FK
@@ -254,15 +256,17 @@ erDiagram
       bigint user_id FK
       bigint schedule_id FK
       string status
+      decimal price_per_person
+      string currency
     }
     PARTICIPANTS {
       bigint id PK
       bigint booking_id FK
-      string name
+      string full_name
     }
 ```
 
-The ERD shows core relationships and selected attributes. Phase 4 defines complete columns, constraints, indexes, deletion rules and data types.
+The ERD shows core relationships and selected attributes. The [database design](../database-design.md) and [SQL schema](../../database/tour_management.sql) define complete columns, constraints, indexes, deletion rules and data types.
 
 ## 10. REST API architecture
 
