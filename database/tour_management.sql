@@ -150,3 +150,44 @@ CREATE TABLE participants (
     CONSTRAINT fk_participants_booking FOREIGN KEY (booking_id) REFERENCES bookings (id)
         ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Enforce the guide role in both directions. Lock the user row so profile
+-- creation and role changes cannot race.
+DELIMITER $$
+
+CREATE TRIGGER trg_guide_profiles_role_insert
+BEFORE INSERT ON guide_profiles
+FOR EACH ROW
+BEGIN
+    DECLARE user_role VARCHAR(20) DEFAULT NULL;
+    SELECT role INTO user_role FROM users WHERE id = NEW.user_id FOR UPDATE;
+    IF user_role IS NULL OR user_role <> 'tour_guide' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Guide profile requires a tour_guide user';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_guide_profiles_role_update
+BEFORE UPDATE ON guide_profiles
+FOR EACH ROW
+BEGIN
+    DECLARE user_role VARCHAR(20) DEFAULT NULL;
+    SELECT role INTO user_role FROM users WHERE id = NEW.user_id FOR UPDATE;
+    IF user_role IS NULL OR user_role <> 'tour_guide' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Guide profile requires a tour_guide user';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_users_guide_role_update
+BEFORE UPDATE ON users
+FOR EACH ROW
+BEGIN
+    DECLARE profile_id BIGINT UNSIGNED DEFAULT NULL;
+    IF OLD.role = 'tour_guide' AND NEW.role <> 'tour_guide' THEN
+        SELECT id INTO profile_id FROM guide_profiles WHERE user_id = OLD.id FOR UPDATE;
+        IF profile_id IS NOT NULL THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Remove the guide profile before changing the role';
+        END IF;
+    END IF;
+END$$
+
+DELIMITER ;
