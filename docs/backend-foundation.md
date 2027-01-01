@@ -4,7 +4,7 @@
 
 Phase 5 provides a custom HTTP router, request parsing, JSON responses and errors, validation, PDO database utilities, native session primitives, and authentication, role and CSRF middleware. The public health endpoint checks that the PHP application can respond. It does not check the database.
 
-Phase 6 adds registration, login, logout and profile endpoints. Tour and booking endpoints are planned for later phases. The approved database schema remains unchanged.
+Phase 6 adds authentication and profile endpoints. Phase 7 adds tour and booking endpoints. The approved database schema remains unchanged.
 
 ## Project layout
 

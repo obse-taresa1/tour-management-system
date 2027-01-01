@@ -32,6 +32,7 @@ final class Database
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
         $pdo->exec("SET time_zone = '+00:00'");
+        $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED');
         $this->pdo = $pdo;
         return $pdo;
     }
@@ -64,16 +65,23 @@ final class Database
         if ($pdo->inTransaction()) {
             throw new RuntimeException('Nested transactions are not supported.');
         }
-        $pdo->beginTransaction();
-        try {
-            $result = $operation($this);
-            $pdo->commit();
-            return $result;
-        } catch (Throwable $error) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+        for ($attempt = 1; ; $attempt++) {
+            $pdo->beginTransaction();
+            try {
+                $result = $operation($this);
+                $pdo->commit();
+                return $result;
+            } catch (Throwable $error) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                $code = $error instanceof \PDOException ? ($error->errorInfo[1] ?? null) : null;
+                if ($attempt < 3 && in_array($code, [1205, 1213], true)) {
+                    usleep(random_int(10000, 50000) * $attempt);
+                    continue;
+                }
+                throw $error;
             }
-            throw $error;
         }
     }
 }
