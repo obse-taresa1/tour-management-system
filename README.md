@@ -8,7 +8,7 @@ The final stack is Core PHP with PDO and native PHP sessions, MySQL, and HTML, C
 
 ## Status
 
-Repository setup, requirements analysis, system design and the database schema are documented. Application code and external integration contracts remain pending.
+The Core PHP backend foundation is implemented. Authentication, tour modules, frontend interfaces and external integrations remain for later phases.
 
 ## Documentation
 
@@ -17,10 +17,11 @@ Repository setup, requirements analysis, system design and the database schema a
 - [Technology migration plan](docs/technology-migration-plan.md)
 - [Database design](docs/database-design.md)
 - [MySQL schema](database/tour_management.sql)
+- [Backend foundation and XAMPP setup](docs/backend-foundation.md)
 
 ## Configuration
 
-Local development will use XAMPP, Apache and MySQL, with the project under htdocs and accessed through localhost. Use phpMyAdmin to manage the local database. Online hosting is unselected. Configure credentials outside the public directory where possible and never commit them. The existing .env.example is a legacy starter and will be replaced or adapted after migration approval.
+Use XAMPP and phpMyAdmin for local development. Copy backend/config/local.example.php to the ignored backend/config/local.php and configure your database. The .env.example file lists supported environment variables and is not loaded automatically. See the backend foundation guide for setup and hosting precautions.
 
 ## Git workflow
 
