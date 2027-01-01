@@ -4,15 +4,23 @@ Group 1 university Web Services project for managing tourist destinations, tours
 
 ## Project scope
 
-The planned stack is Node.js with the built-in HTTP module, MySQL with mysql2, and HTML, CSS and vanilla JavaScript. The project will provide REST endpoints and a separate tourist testing website.
+The final stack is Core PHP with PDO and native PHP sessions, MySQL, and HTML, CSS and vanilla JavaScript using Fetch. The project will provide REST endpoints and a separate tourist testing website. No frameworks or ORM will be used.
 
 ## Status
 
-Repository setup is in progress. Application code, database setup and integration contracts will be added in subsequent phases.
+Repository setup, requirements analysis, system design and the database schema are documented. Application code and external integration contracts remain pending.
+
+## Documentation
+
+- [Group 1 requirements analysis](docs/requirements-analysis.md)
+- [System analysis and design](docs/system-design.md)
+- [Technology migration plan](docs/technology-migration-plan.md)
+- [Database design](docs/database-design.md)
+- [MySQL schema](database/tour_management.sql)
 
 ## Configuration
 
-Copy `.env.example` to `.env` when the backend is ready and supply local values. Never commit credentials or the `.env` file.
+Local development will use XAMPP, Apache and MySQL, with the project under htdocs and accessed through localhost. Use phpMyAdmin to manage the local database. Online hosting is unselected. Configure credentials outside the public directory where possible and never commit them. The existing .env.example is a legacy starter and will be replaced or adapted after migration approval.
 
 ## Git workflow
 
