@@ -8,11 +8,12 @@ The planned stack is Node.js with the built-in HTTP module, MySQL with mysql2, a
 
 ## Status
 
-Repository setup and requirements analysis are complete. Application code, database setup and integration contracts will be added in subsequent phases.
+Repository setup and requirements analysis are complete. The proposed system design is documented. Application code, database setup and integration contracts will be added in subsequent phases.
 
 ## Documentation
 
 - [Group 1 requirements analysis](docs/requirements-analysis.md)
+- [System analysis and design](docs/system-design.md)
 
 ## Configuration
 
