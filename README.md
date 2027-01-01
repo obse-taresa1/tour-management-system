@@ -8,7 +8,7 @@ The final stack is Core PHP with PDO and native PHP sessions, MySQL, and HTML, C
 
 ## Status
 
-The Core PHP backend foundation is implemented. Authentication, tour modules, frontend interfaces and external integrations remain for later phases.
+The Core PHP backend foundation and authentication are implemented. Tour modules, frontend interfaces and external integrations remain for later phases.
 
 ## Documentation
 
@@ -17,11 +17,13 @@ The Core PHP backend foundation is implemented. Authentication, tour modules, fr
 - [Technology migration plan](docs/technology-migration-plan.md)
 - [Database design](docs/database-design.md)
 - [MySQL schema](database/tour_management.sql)
-- [Backend foundation and XAMPP setup](docs/backend-foundation.md)
+- [Backend foundation](docs/backend-foundation.md)
+- [Authentication and user management](docs/authentication.md)
+- [MAMP setup and verification](docs/mamp-local-setup.md)
 
 ## Configuration
 
-Use XAMPP and phpMyAdmin for local development. Copy backend/config/local.example.php to the ignored backend/config/local.php and configure your database. The .env.example file lists supported environment variables and is not loaded automatically. See the backend foundation guide for setup and hosting precautions.
+For MAMP local development, see the [MAMP setup guide](docs/mamp-local-setup.md). Copy backend/config/local.example.php to the ignored backend/config/local.php and configure your database. The .env.example file lists supported environment variables and is not loaded automatically. The backend foundation guide also covers XAMPP and hosting precautions.
 
 ## Git workflow
 

@@ -35,11 +35,11 @@ if ($row['value'] !== "x' OR 1=1 --") {
 }
 
 // A temporary users table shadows the real table for this test connection only.
-$pdo->exec('CREATE TEMPORARY TABLE users (id BIGINT UNSIGNED PRIMARY KEY, full_name VARCHAR(160), email VARCHAR(254), role VARCHAR(20), is_active BOOLEAN) ENGINE=InnoDB');
-$db->execute('INSERT INTO users VALUES (1, :name, :email, :role, 1)', ['name' => 'Test', 'email' => 'test@example.test', 'role' => 'manager']);
+$pdo->exec('CREATE TEMPORARY TABLE users (id BIGINT UNSIGNED PRIMARY KEY, full_name VARCHAR(160), email VARCHAR(254), role VARCHAR(20), is_active BOOLEAN, password_hash VARCHAR(255)) ENGINE=InnoDB');
+$db->execute("INSERT INTO users VALUES (1, :name, :email, :role, 1, 'test-hash')", ['name' => 'Test', 'email' => 'test@example.test', 'role' => 'manager']);
 class DatabaseTestSession extends Session
 {
-    public function get(string $key): mixed { return $key === 'user_id' ? 1 : null; }
+    public function get(string $key): mixed { return match ($key) { 'user_id' => 1, 'auth_version' => hash('sha256', 'test-hash'), default => null }; }
 }
 $auth = new AuthMiddleware(new DatabaseTestSession(false), new User($db));
 $response = $auth(new Request('GET', '/'), static fn (Request $r): Response => Response::json(['role' => $r->attribute('user')['role']]));

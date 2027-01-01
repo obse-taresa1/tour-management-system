@@ -11,7 +11,7 @@ try {
     $request = Request::fromGlobals($config['app']['base_path']);
     $router = new Router();
     $register = require __DIR__ . '/../backend/routes/api.php';
-    $register($router);
+    $register($router, $config);
     $response = $router->dispatch($request);
 } catch (Throwable $error) {
     if (!class_exists(ErrorHandler::class)) {

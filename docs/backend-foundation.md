@@ -4,7 +4,7 @@
 
 Phase 5 provides a custom HTTP router, request parsing, JSON responses and errors, validation, PDO database utilities, native session primitives, and authentication, role and CSRF middleware. The public health endpoint checks that the PHP application can respond. It does not check the database.
 
-Registration, login, logout and profile endpoints are planned for Phase 6. Tour and booking endpoints are planned for later phases. The approved database schema remains unchanged.
+Phase 6 adds registration, login, logout and profile endpoints. Tour and booking endpoints are planned for later phases. The approved database schema remains unchanged.
 
 ## Project layout
 
@@ -50,7 +50,7 @@ For shared hosting, expose only public as the document root or put the backend a
 
 GET /api/health returns a JSON response with the service name and status. HEAD is also supported. Unknown routes return 404, unsupported methods return 405 with an Allow header, and unexpected errors return a generic 500 response. JSON bodies must use application/json and contain an object. The request body limit is 1 MiB.
 
-Protected routes will use authentication middleware followed by role and CSRF middleware as appropriate. Authentication checks the current active user in the database. State-changing cookie-authenticated requests require an X-CSRF-Token header matching the session token. Phase 6 will provide the authentication workflow and token delivery.
+Protected routes will use authentication middleware followed by role and CSRF middleware as appropriate. Authentication checks the current active user in the database. State-changing cookie-authenticated requests require an X-CSRF-Token header matching the session token. See the [authentication guide](authentication.md) for the token and session workflow.
 
 ## Tests
 
