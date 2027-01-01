@@ -45,7 +45,7 @@ The source column distinguishes teacher requirements from project additions and 
 | FR-10 | The system shall store and display package prices, durations and associated destinations. | Master prompt |
 | FR-11 | The system shall record schedule start and end dates, departure and return information, capacity and availability. | Master prompt |
 | FR-12 | The system shall let guides maintain professional information and view assigned tours. | Master prompt |
-| FR-13 | The system shall accept tour bookings only when the selected schedule has sufficient capacity. | Master prompt |
+| FR-13 | The system shall check the selected schedule capacity before accepting a booking and accept it only when sufficient capacity is available. | Master prompt |
 | FR-14 | The system shall provide role-specific interfaces and let tourists view their booking history. | Master prompt |
 | FR-15 | The tourist page shall support booking tickets from travel agencies. The provider and contract remain to be confirmed. | PDF p. 3 |
 | FR-16 | The system shall let users, including guides, log in with their credentials. | PDF pp. 2–3 |
@@ -58,9 +58,9 @@ The source column distinguishes teacher requirements from project additions and 
 | FR-23 | The tourist page shall let tourists reserve hotel rooms. | PDF p. 3 |
 | FR-24 | The tourist page shall let tourists book restaurant seats. | PDF p. 3 |
 | FR-25 | The tourist page shall let tourists order taxis. | PDF p. 3 |
-| FR-26 | Customers shall be able to view their tour booking details. | Master prompt |
-| FR-27 | Authorized users shall be able to update booking status. | Master prompt |
-| FR-28 | Customers shall be able to cancel their bookings. | Master prompt |
+| FR-26 | Customers shall be able to view the details of their tour bookings. | Master prompt |
+| FR-27 | Authorized users shall be able to update the status of existing tour bookings. | Master prompt |
+| FR-28 | Customers shall be able to cancel their own tour bookings. | Master prompt |
 | FR-29 | The system shall let guides create tour plans. | PDF p. 2 |
 | FR-30 | The system shall let guides update their tour plans. | PDF p. 2 |
 | FR-31 | The system shall let guides delete their tour plans. | PDF p. 2 |
@@ -73,6 +73,7 @@ The source column distinguishes teacher requirements from project additions and 
 | FR-38 | The integration layer shall request taxi information and available taxi services from the taxi provider. | Review specification expanding PDF p. 3 |
 | FR-39 | The integration layer shall submit taxi booking requests to the taxi provider. | Review specification expanding PDF p. 3 |
 | FR-40 | The integration layer shall process successful and failed provider responses and communicate the outcome to the caller. | Review specification; project integration detail |
+| FR-41 | The system shall allow customers or tourists to select an available tour package and schedule and submit a tour booking request. | Teacher course project PDF p. 2, Tour booking system |
 
 ## 7. Non-functional requirements
 
@@ -144,7 +145,7 @@ Coverage describes documentation coverage, not implemented or tested software. T
 | Tour packages with descriptions (p. 2) | FR-04 | 6 | Covered |
 | Tour scheduling (p. 2) | FR-33 | 6 | Covered |
 | Tour guide assignment (p. 2) | FR-05 | 6 | Covered |
-| Tour booking system (p. 2) | FR-13 | 6 | Covered |
+| Tour booking system (p. 2) | FR-41, FR-13 | 6 | Covered |
 | Guides view tour participants (p. 2) | FR-06 | 6 | Covered |
 | Separate tourist page with signup, login and logout (p. 3) | FR-20–FR-22 | 6 | Covered |
 | Browse and search places, trips, countries, cities and travel plans (p. 3) | FR-07 | 6 | Covered |
@@ -153,7 +154,7 @@ Coverage describes documentation coverage, not implemented or tested software. T
 | Reserve hotel rooms (p. 3) | FR-23, FR-34–FR-35 | 6, 11 | Covered |
 | Book restaurant seats (p. 3) | FR-24, FR-36–FR-37 | 6, 11 | Covered |
 | Order taxis (p. 3) | FR-25, FR-38–FR-39 | 6, 11 | Covered |
-| Provide tour services for other groups and consume external services (pp. 1, 3) | FR-04–FR-06, FR-13, FR-34–FR-40 | 6, 10, 11 | Covered |
+| Provide tour services for other groups and consume external services (pp. 1, 3) | FR-04–FR-06, FR-13, FR-41, FR-34–FR-40 | 6, 10, 11 | Covered |
 | Web services, client-server connection, database and no frameworks (p. 1) | NFR-01–NFR-02 | 1, 7 | Covered |
 
 All explicitly stated Group 1 functions and tourist-page functions are represented. External contracts and the precise travel-agency workflow remain open. This assessment concerns requirements coverage only.
