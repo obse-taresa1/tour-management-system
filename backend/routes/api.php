@@ -52,7 +52,8 @@ return static function (Router $router, array $config): void {
     $applications = new GuideApplicationController(new GuideApplicationService($database));
     $guide = new RoleMiddleware(['tour_guide']);
     $customer = new RoleMiddleware(['customer']);
-    $external = new ExternalController(new ExternalGateway($config['external'], $session));
+    $external = new ExternalController(new ExternalGateway($config['external'], $session, new \Tour\Models\ExternalRequestHistory($database)));
+    $router->add('GET', '/api/external/history', [$external, 'history'], [$auth, $customer]);
     $router->add('GET', '/api/external/services', [$external, 'services'], [$auth, $customer]);
     $router->add('GET', '/api/external/:service/:operation', [$external, 'operation'], [$auth, $customer]);
     $router->add('POST', '/api/external/:service/:operation', [$external, 'operation'], [$auth, $customer, $csrf]);

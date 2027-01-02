@@ -74,6 +74,14 @@ abstract class ServiceDefinition
             if (!is_bool($value['available'] ?? null)) { $this->invalid(); }
             $out['available'] = $value['available'];
         }
+        if (in_array($type, ['item','availability'], true) && (isset($value['price']) || isset($value['currency']))) {
+            if (!is_string($value['price'] ?? null) || !preg_match('/^\d{1,10}(?:\.\d{1,2})?$/D', $value['price'])
+                || !is_string($value['currency'] ?? null) || !preg_match('/^[A-Z]{3}$/D', $value['currency'])) {
+                $this->invalid();
+            }
+            $out['price'] = $value['price'];
+            $out['currency'] = $value['currency'];
+        }
         return $out;
     }
 

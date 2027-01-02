@@ -2,7 +2,7 @@
 
 ## Architecture
 
-The authenticated customer workspace calls the local PHP API. ExternalController validates the operation and ExternalGateway selects a service definition and a provider. HotelService, RestaurantService and TaxiService define our internal request fields and normalized result shapes. MockProvider produces explicitly synthetic results and keeps simulated reservations in the current session. ContractProvider maps the internal representation to a provider-specific contract and uses HttpClient for JSON over HTTP. No external contract is configured by default.
+The authenticated customer workspace calls the local PHP API. ExternalController validates the operation and ExternalGateway selects a service definition and a provider. HotelService, RestaurantService and TaxiService define our internal request fields and normalized result shapes. MockProvider produces explicitly synthetic results. External request references and last-known statuses are stored per customer in the additive external_request_history table. ContractProvider maps the internal representation to a provider-specific contract and uses HttpClient for JSON over HTTP. No external contract is configured by default.
 
 The local endpoints are GET /api/external/services and GET or POST /api/external/{service}/{operation}. Reserve uses POST with CSRF protection. Other operations use GET query parameters. Only authenticated customers can access these routes. These are WayPoint endpoints and internal fields, not provider endpoints.
 
@@ -12,7 +12,7 @@ The local endpoints are GET /api/external/services and GET or POST /api/external
 | Restaurant | search, details, availability, reserve, status | search uses location. Details and status use id. Availability and reserve use id, date, time and party_size |
 | Taxi | search, availability, reserve, status | pickup/destination/passengers; same; same; id |
 
-For hotel and restaurant reserve use the same fields as availability. Search returns items with id, name and description. Details returns item. Availability returns available and description. Reserve and status return reservation with id, status and description. These shapes are internal and must be mapped to the actual provider contract.
+For hotel and restaurant reserve use the same fields as availability. Search returns items with id, name and description. Details returns item. Availability returns available and description. Reserve and status return reservation with id, status and description. Items and availability may include a validated price and currency. Status lookups require a previously recorded customer-owned reference. These shapes are internal and must be mapped to the actual provider contract.
 
 Travel-agency ticket booking is required by FR-15. Its provider and contract remain unconfirmed. No travel adapter is enabled. Confirm the provider before implementing the adapter in Phase 10B.
 
@@ -24,7 +24,7 @@ EXTERNAL_CONNECT_MS and EXTERNAL_TIMEOUT_MS default to 2000 and 8000. Production
 
 ## Mock usage
 
-Sign in as a customer and open External services. Mock results and reservations are simulated and session-scoped. Set EXTERNAL_MOCK_SCENARIO to success, empty, invalid_request, invalid_response, unavailable, authentication, timeout or server_error to exercise failures. These settings are server-side and available only in local mock mode. A simulated timeout does not delay the request.
+Sign in as a customer and open External services. Mock results and reservations are simulated. Request history persists across customer logins after migration 002. Set EXTERNAL_MOCK_SCENARIO to success, empty, invalid_request, invalid_response, unavailable, authentication, timeout or server_error to exercise failures. These settings are server-side and available only in local mock mode. A simulated timeout does not delay the request.
 
 ## Provider onboarding
 

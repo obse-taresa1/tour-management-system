@@ -9,6 +9,125 @@
       "name": "External services",
       "item": [
         {
+          "name": "GET /api/external/history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Integer 1-100, default 50",
+                  "disabled": true
+                },
+                {
+                  "key": "offset",
+                  "value": "",
+                  "description": "Integer 0-10000000, default 0",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Customer. List the customer's recorded external requests. Status is the last recorded value. Use the service status operation to refresh it."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = false;",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/external/history",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "external",
+                    "history"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "description": "Integer 1-100, default 50",
+                      "disabled": true
+                    },
+                    {
+                      "key": "offset",
+                      "value": "",
+                      "description": "Integer 0-10000000, default 0",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Customer. List the customer's recorded external requests. Status is the last recorded value. Use the service status operation to refresh it."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"requests\": [\n      {\n        \"id\": 1,\n        \"service\": \"hotel\",\n        \"mode\": \"mock\",\n        \"reference_id\": \"mock-example\",\n        \"status_snapshot\": \"requested\",\n        \"created_at\": \"2030-01-01 00:00:00\",\n        \"updated_at\": \"2030-01-01 00:00:00\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
           "name": "GET /api/external/services",
           "request": {
             "method": "GET",
@@ -6526,7 +6645,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"bookings\": [\n      {\n        \"id\": 1,\n        \"user_id\": 1,\n        \"schedule_id\": 1,\n        \"status\": \"pending\",\n        \"price_per_person\": \"25.50\",\n        \"currency\": \"USD\",\n        \"created_at\": \"2030-01-01 00:00:00\",\n        \"updated_at\": \"2030-01-01 00:00:00\",\n        \"participants\": [\n          {\n            \"id\": 1,\n            \"full_name\": \"Example Tourist\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"bookings\": [\n      {\n        \"id\": 1,\n        \"user_id\": 1,\n        \"schedule_id\": 1,\n        \"status\": \"pending\",\n        \"price_per_person\": \"25.50\",\n        \"currency\": \"USD\",\n        \"created_at\": \"2030-01-01 00:00:00\",\n        \"updated_at\": \"2030-01-01 00:00:00\",\n        \"participants\": [\n          {\n            \"id\": 1,\n            \"full_name\": \"Example Tourist\"\n          }\n        ],\n        \"schedule\": {\n          \"id\": 1,\n          \"package_id\": 1,\n          \"starts_at\": \"2030-05-01 09:00:00\",\n          \"ends_at\": \"2030-05-01 11:00:00\",\n          \"status\": \"open\",\n          \"package_title\": \"City walk\",\n          \"package_active\": 1\n        }\n      }\n    ]\n  }\n}"
             }
           ]
         },
@@ -6617,7 +6736,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"booking\": {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"schedule_id\": 1,\n      \"status\": \"pending\",\n      \"price_per_person\": \"25.50\",\n      \"currency\": \"USD\",\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"participants\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Tourist\"\n        }\n      ]\n    }\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"booking\": {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"schedule_id\": 1,\n      \"status\": \"pending\",\n      \"price_per_person\": \"25.50\",\n      \"currency\": \"USD\",\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"participants\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Tourist\"\n        }\n      ],\n      \"schedule\": {\n        \"id\": 1,\n        \"package_id\": 1,\n        \"starts_at\": \"2030-05-01 09:00:00\",\n        \"ends_at\": \"2030-05-01 11:00:00\",\n        \"status\": \"open\",\n        \"package_title\": \"City walk\",\n        \"package_active\": 1\n      }\n    }\n  }\n}"
             }
           ]
         },
@@ -6742,7 +6861,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"booking\": {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"schedule_id\": 1,\n      \"status\": \"pending\",\n      \"price_per_person\": \"25.50\",\n      \"currency\": \"USD\",\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"participants\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Tourist\"\n        }\n      ]\n    }\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"booking\": {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"schedule_id\": 1,\n      \"status\": \"pending\",\n      \"price_per_person\": \"25.50\",\n      \"currency\": \"USD\",\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"participants\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Tourist\"\n        }\n      ],\n      \"schedule\": {\n        \"id\": 1,\n        \"package_id\": 1,\n        \"starts_at\": \"2030-05-01 09:00:00\",\n        \"ends_at\": \"2030-05-01 11:00:00\",\n        \"status\": \"open\",\n        \"package_title\": \"City walk\",\n        \"package_active\": 1\n      }\n    }\n  }\n}"
             }
           ]
         },
@@ -6869,7 +6988,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"booking\": {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"schedule_id\": 1,\n      \"status\": \"cancelled\",\n      \"price_per_person\": \"25.50\",\n      \"currency\": \"USD\",\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"participants\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Tourist\"\n        }\n      ]\n    }\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"booking\": {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"schedule_id\": 1,\n      \"status\": \"cancelled\",\n      \"price_per_person\": \"25.50\",\n      \"currency\": \"USD\",\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"participants\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Tourist\"\n        }\n      ],\n      \"schedule\": {\n        \"id\": 1,\n        \"package_id\": 1,\n        \"starts_at\": \"2030-05-01 09:00:00\",\n        \"ends_at\": \"2030-05-01 11:00:00\",\n        \"status\": \"open\",\n        \"package_title\": \"City walk\",\n        \"package_active\": 1\n      }\n    }\n  }\n}"
             }
           ]
         },
@@ -6996,7 +7115,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"booking\": {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"schedule_id\": 1,\n      \"status\": \"pending\",\n      \"price_per_person\": \"25.50\",\n      \"currency\": \"USD\",\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"participants\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Tourist\"\n        }\n      ]\n    }\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"booking\": {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"schedule_id\": 1,\n      \"status\": \"pending\",\n      \"price_per_person\": \"25.50\",\n      \"currency\": \"USD\",\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"participants\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Tourist\"\n        }\n      ],\n      \"schedule\": {\n        \"id\": 1,\n        \"package_id\": 1,\n        \"starts_at\": \"2030-05-01 09:00:00\",\n        \"ends_at\": \"2030-05-01 11:00:00\",\n        \"status\": \"open\",\n        \"package_title\": \"City walk\",\n        \"package_active\": 1\n      }\n    }\n  }\n}"
             }
           ]
         }

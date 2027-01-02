@@ -66,6 +66,11 @@ final class BookingService
     private function detail(array $booking): array
     {
         $booking['participants'] = $this->store->participants((int) $booking['id']);
+        $booking['schedule'] = $this->db->fetchOne(
+            'SELECT s.id, s.package_id, s.starts_at, s.ends_at, s.status, p.title AS package_title,
+                    p.is_active AS package_active FROM tour_schedules s
+             JOIN tour_packages p ON p.id = s.package_id WHERE s.id = :id', ['id'=>$booking['schedule_id']]
+        );
         return $booking;
     }
 

@@ -16,6 +16,11 @@ final class ExternalController
         return Response::data($this->gateway->services());
     }
 
+    public function history(Request $request): Response
+    {
+        return Response::data(['requests'=>$this->gateway->history((int) $request->attribute('user')['id'], $request->query)]);
+    }
+
     public function operation(Request $request): Response
     {
         $operation = $request->param('operation');

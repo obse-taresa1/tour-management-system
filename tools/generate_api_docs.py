@@ -34,7 +34,7 @@ GUIDE_ROW = {"id": 1, "user_id": 2, "professional_details": "Licensed guide", "q
 PARTICIPANT = {"id": 1, "full_name": "Example Tourist"}
 BOOKING = {"id": 1, "user_id": 1, "schedule_id": 1, "status": "pending", "price_per_person": "25.50",
            "currency": "USD", "created_at": "2030-01-01 00:00:00", "updated_at": "2030-01-01 00:00:00",
-           "participants": [PARTICIPANT]}
+           "participants": [PARTICIPANT], "schedule": {"id":1,"package_id":1,"starts_at":"2030-05-01 09:00:00","ends_at":"2030-05-01 11:00:00","status":"open","package_title":"City walk","package_active":1}}
 PLACE_BODY = {k: PLACE[k] for k in ("name", "city", "country", "description", "image_url")}
 TOUR_BODY = {k: TOUR[k] for k in ("title", "description")}
 PACKAGE_BODY = {k: PACKAGE[k] for k in ("plan_id", "title", "description", "price_per_person", "currency", "duration_minutes", "is_active", "place_ids")}
@@ -49,6 +49,10 @@ def add(folder, method, path, access, purpose, response, *, body=None, query=Non
                           capture=capture or {}, errors=list(errors), extra_status=list(extra_status),
                           notes=notes, postman_body=postman_body))
 
+add("External services", "GET", "/api/external/history", CUSTOMER, "List the customer's recorded external requests.",
+    {"requests":[{"id":1,"service":"hotel","mode":"mock","reference_id":"mock-example","status_snapshot":"requested",
+                  "created_at":"2030-01-01 00:00:00","updated_at":"2030-01-01 00:00:00"}]}, query=PAGING,
+    notes="Status is the last recorded value. Use the service status operation to refresh it.")
 add("External services", "GET", "/api/external/services", CUSTOMER, "Read integration mode and supported operations.",
     {"mode":"mock","services":{"hotel":["search","details","availability","reserve","status"]}})
 add("External services", "GET", "/api/external/:service/:operation", CUSTOMER, "Call a configured external service operation.",

@@ -27,7 +27,8 @@ final class MockProvider implements Provider
         if ($operation === 'search') { return ['items'=>$this->scenario === 'empty' ? [] : [$item]]; }
         if ($operation === 'details') { return ['item'=>array_merge($item, ['id'=>$input['id']])]; }
         if ($operation === 'availability') {
-            return ['availability'=>['available'=>$this->scenario !== 'empty','description'=>'Simulated availability']];
+            return ['availability'=>['available'=>$this->scenario !== 'empty','description'=>'Simulated availability',
+                'price'=>'75.00','currency'=>'USD']];
         }
         $key = 'external_mock_reservations';
         $records = $this->session->get($key) ?? [];

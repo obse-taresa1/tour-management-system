@@ -4,11 +4,13 @@ namespace Tour\Integrations;
 
 use Tour\Core\HttpException;
 use Tour\Core\Session;
+use Tour\Models\ExternalRequestHistory;
+use Tour\Utils\Input;
 
 final class ExternalGateway
 {
     private array $definitions;
-    public function __construct(private array $config, private Session $session)
+    public function __construct(private array $config, private Session $session, private ExternalRequestHistory $history)
     {
         $this->definitions = ['hotel'=>new HotelService(), 'restaurant'=>new RestaurantService(), 'taxi'=>new TaxiService()];
     }
@@ -20,12 +22,29 @@ final class ExternalGateway
         )];
     }
 
+    public function history(int $userId, array $query): array
+    {
+        Input::fields($query, ['limit','offset']);
+        [$limit, $offset] = Input::pagination($query);
+        return $this->history->list($userId, $limit, $offset);
+    }
+
     public function execute(string $service, string $operation, array $input, int $userId): array
     {
         $definition = $this->definitions[$service] ?? null;
         if (!$definition) { throw new HttpException(404, 'not_found', 'Service not found.'); }
         $input = $definition->validate($operation, $input);
         $mode = $this->config['mode'];
+        if ($operation === 'status' && in_array($mode, ['mock','real'], true)) {
+            $record = $this->history->find($userId, $service, $mode, $input['id']);
+            if (!$record) { throw new HttpException(404, 'not_found', 'Reservation not found.'); }
+            if ($mode === 'mock' && !$this->config['production']) {
+                return ['mode'=>'mock', 'service'=>$service, 'result'=>['reservation'=>[
+                    'id'=>$record['reference_id'], 'status'=>$record['status_snapshot'],
+                    'description'=>'Simulated request only'
+                ]]];
+            }
+        }
         if ($mode === 'mock' && !$this->config['production']) {
             $provider = new MockProvider($service, $this->config['scenario'], $this->session);
         } elseif ($mode === 'real') {
@@ -48,6 +67,17 @@ final class ExternalGateway
             throw new HttpException(503, 'external_unavailable', 'External service is not configured.');
         }
         $result = $definition->normalize($operation, $provider->execute($operation, $input, $userId));
+        if ($operation === 'reserve' || $operation === 'status') {
+            $reservation = $result['reservation'];
+            if (strlen($reservation['id']) > 200 || strlen($reservation['status']) > 200) {
+                throw new HttpException(502, 'external_invalid_response', 'Invalid external service response.');
+            }
+            try { $this->history->record($userId, $service, $mode, $reservation); }
+            catch (\PDOException) {
+                throw new HttpException(503, 'external_history_unavailable',
+                    'The request may have been submitted. Contact support before retrying.');
+            }
+        }
         return ['mode'=>$mode, 'service'=>$service, 'result'=>$result];
     }
 }

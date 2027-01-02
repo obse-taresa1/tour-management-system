@@ -8,7 +8,7 @@ The final stack is Core PHP with PDO and native PHP sessions, MySQL, and HTML, C
 
 ## Status
 
-The Core PHP backend, authentication, tour management, REST API reference and responsive role-based frontend are implemented. External integrations remain for later phases.
+The Core PHP backend, authentication, tour management, REST API reference and responsive role-based frontend are implemented. The separate tourist testing website and mock integrations are implemented. Real provider integration remains pending.
 
 ## Documentation
 
@@ -28,7 +28,7 @@ The Core PHP backend, authentication, tour management, REST API reference and re
 
 ## Configuration
 
-Apply the [guide application migration](docs/guide-applications.md) after the baseline schema and before running the updated application.
+Apply the [guide application migration](docs/guide-applications.md) after the baseline schema. Then back up and apply database/migrations/002_external_request_history.sql once before running the application. See the [tourist website guide](docs/tourist-website.md).
 
 For MAMP local development, see the [MAMP setup guide](docs/mamp-local-setup.md). Copy backend/config/local.example.php to the ignored backend/config/local.php and configure your database. The .env.example file lists supported environment variables and is not loaded automatically. The backend foundation guide also covers XAMPP and hosting precautions.
 
@@ -43,3 +43,7 @@ See [Manager permissions and integration review](docs/manager-permissions.md) fo
 ## External services
 
 See [Phase 10A external integration preparation](docs/external-integrations.md). Real provider integration remains pending for Phase 10B.
+
+## Tourist testing website
+
+Open [Waypoint Travel Explorer](http://localhost/tour-management-system/public/tourist.html) on MAMP. See [Phase 11 setup and verification](docs/tourist-website.md).
