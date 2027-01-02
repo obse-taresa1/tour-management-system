@@ -16,39 +16,40 @@ abstract class ResourceController
 
     public function index(Request $request): Response
     {
-        return Response::json(['data' => [$this::KIND => $this->catalog->list($this::KIND, $request->query)]]);
+        return Response::data([$this::KIND => $this->catalog->list($this::KIND, $request->query)]);
     }
 
     public function show(Request $request): Response
     {
-        return Response::json(['data' => ['record' => $this->catalog->get($this::KIND, Input::integer($request->param('id'), 'id'))]]);
+        return Response::data(['record' => $this->catalog->get($this::KIND, Input::integer($request->param('id'), 'id'))]);
     }
 
     public function manageIndex(Request $request): Response
     {
-        return Response::json(['data' => [$this::KIND => $this->catalog->list($this::KIND, $request->query, null, true)]]);
+        return Response::data([$this::KIND => $this->catalog->list($this::KIND, $request->query, null, true)]);
     }
 
     public function manageShow(Request $request): Response
     {
-        return Response::json(['data' => ['record' => $this->catalog->get($this::KIND, Input::integer($request->param('id'), 'id'), true)]]);
+        return Response::data(['record' => $this->catalog->get($this::KIND, Input::integer($request->param('id'), 'id'), true)]);
     }
 
     public function create(Request $request): Response
     {
-        return Response::json(['data' => ['record' => $this->catalog->save($this::KIND, null, $request->json(), $request->attribute('user'))]], 201);
+        $record = $this->catalog->save($this::KIND, null, $request->json(), $request->attribute('user'));
+        return Response::data(['record' => $record], 201, ['Location' => $this::KIND . '/' . $record['id']]);
     }
 
     public function update(Request $request): Response
     {
-        return Response::json(['data' => ['record' => $this->catalog->save(
+        return Response::data(['record' => $this->catalog->save(
             $this::KIND, Input::integer($request->param('id'), 'id'), $request->json(), $request->attribute('user'), $request->method === 'PUT'
-        )]]);
+        )]);
     }
 
     public function delete(Request $request): Response
     {
         $this->catalog->delete($this::KIND, Input::integer($request->param('id'), 'id'), $request->attribute('user'));
-        return Response::json(['data' => ['message' => 'Record deleted.']]);
+        return Response::data(['message' => 'Record deleted.']);
     }
 }

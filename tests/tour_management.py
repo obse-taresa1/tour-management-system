@@ -41,6 +41,7 @@ class Client:
             res = e
         with res:
             code = res.status
+            self.last_headers = res.headers
             result = json.load(res)
         if code != status:
             raise AssertionError(f"{method} {path}: expected {status}, got {code} ({result.get('error', {}).get('code', '')})")
@@ -95,6 +96,7 @@ manager.call("POST", "/api/places", place_data, status=403, csrf=False)
 manager.call("POST", "/api/places", {"name": "Incomplete"}, status=422)
 place = manager.call("POST", "/api/places", place_data, status=201)["record"]
 pid = place["id"]
+assert manager.last_headers["Location"] == f"places/{pid}"
 assert public.call("GET", f"/api/places/{pid}")["record"]["name"] == "Museum"
 assert public.call("GET", "/api/places?country=Ethiopia&search=Museum")["places"]
 manager.call("PATCH", f"/api/places/{pid}", {"description": "Updated museum"})
@@ -150,6 +152,7 @@ customer.call("POST", "/api/bookings", dict(body, participants=[]), status=422)
 guide.call("POST", "/api/bookings", body, status=403)
 booking = customer.call("POST", "/api/bookings", body, status=201)["booking"]
 bid = booking["id"]
+assert customer.last_headers["Location"] == f"bookings/{bid}"
 assert booking["status"] == "pending" and len(booking["participants"]) == 1
 assert str(booking["price_per_person"]) == "30.00"
 customer.call("POST", "/api/bookings", body, status=409)
@@ -164,7 +167,7 @@ manager.call("PATCH", f"/api/bookings/{bid}/status", {"status": "confirmed"})
 customer.call("PUT", f"/api/bookings/{bid}/participants", {"participants": [{"full_name": "One"}]}, status=409)
 customer.call("PATCH", f"/api/bookings/{bid}/status", {"status": "cancelled"})
 assert public.call("GET", f"/api/schedules/{sid}")["record"]["available_seats"] == 2
-again = customer.call("POST", "/api/bookings", body, status=201)["booking"]
+again = customer.call("POST", "/api/bookings", body, status=200)["booking"]
 assert again["id"] == bid and again["status"] == "pending"
 admin.call("PATCH", f"/api/bookings/{bid}/status", {"status": "rejected"})
 assert customer.call("GET", f"/api/bookings/{bid}")["booking"]["status"] == "rejected"

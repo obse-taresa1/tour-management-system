@@ -26,10 +26,17 @@ final class Router
             }
         }
         $this->routes[] = [
-            'method' => strtoupper($method), 'pattern' => '~^/' . implode('/', $parts) . '$~D',
+            'method' => strtoupper($method), 'path' => $path, 'pattern' => '~^/' . implode('/', $parts) . '$~D',
             'parameter_count' => count($names),
             'handler' => $handler, 'middleware' => $middleware,
         ];
+    }
+
+    public function definitions(): array
+    {
+        return array_map(static fn (array $route): array => [
+            'method' => $route['method'], 'path' => $route['path'],
+        ], $this->routes);
     }
 
     public function dispatch(Request $request): Response

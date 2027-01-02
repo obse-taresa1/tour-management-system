@@ -13,6 +13,6 @@ final class HealthController
 
     public function show(Request $request): Response
     {
-        return Response::json(['data' => $this->health->status()]);
+        return Response::data($this->health->status());
     }
 }

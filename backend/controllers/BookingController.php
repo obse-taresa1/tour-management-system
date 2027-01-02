@@ -17,31 +17,34 @@ final class BookingController
 
     public function index(Request $r): Response
     {
-        return Response::json(['data' => ['bookings' => $this->service->list($this->actor($r), $r->query)]]);
+        return Response::data(['bookings' => $this->service->list($this->actor($r), $r->query)]);
     }
 
     public function show(Request $r): Response
     {
-        return Response::json(['data' => ['booking' => $this->service->get($this->id($r), $this->actor($r))]]);
+        return Response::data(['booking' => $this->service->get($this->id($r), $this->actor($r))]);
     }
 
     public function create(Request $r): Response
     {
-        return Response::json(['data' => ['booking' => $this->service->create($this->actor($r), $r->json())]], 201);
+        $result = $this->service->create($this->actor($r), $r->json());
+        $booking = $result['booking'];
+        return Response::data(['booking' => $booking], $result['created'] ? 201 : 200,
+            $result['created'] ? ['Location' => 'bookings/' . $booking['id']] : []);
     }
 
     public function status(Request $r): Response
     {
-        return Response::json(['data' => ['booking' => $this->service->status($this->id($r), $this->actor($r), $r->json())]]);
+        return Response::data(['booking' => $this->service->status($this->id($r), $this->actor($r), $r->json())]);
     }
 
     public function participants(Request $r): Response
     {
-        return Response::json(['data' => ['booking' => $this->service->participants($this->id($r), $this->actor($r), $r->json())]]);
+        return Response::data(['booking' => $this->service->participants($this->id($r), $this->actor($r), $r->json())]);
     }
 
     public function scheduleParticipants(Request $r): Response
     {
-        return Response::json(['data' => ['participants' => $this->service->scheduleParticipants($this->id($r), $this->actor($r))]]);
+        return Response::data(['participants' => $this->service->scheduleParticipants($this->id($r), $this->actor($r))]);
     }
 }

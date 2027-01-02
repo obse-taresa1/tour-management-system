@@ -101,7 +101,7 @@ final class BookingService
                 $id = $this->bookings->insert($values + ['user_id' => (int) $actor['id'], 'schedule_id' => $scheduleId]);
             }
             $this->store->replaceParticipants($id, $names);
-            return $this->detail($this->required($this->bookings->find($id)));
+            return ['booking' => $this->detail($this->required($this->bookings->find($id))), 'created' => $existing === null];
         });
     }
 

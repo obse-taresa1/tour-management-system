@@ -10,26 +10,25 @@ final class ErrorHandler
     public static function response(Throwable $error): Response
     {
         if ($error instanceof HttpException) {
-            $body = ['code' => $error->errorCode, 'message' => $error->getMessage()];
-            if ($error->details !== []) {
-                $body['details'] = $error->details;
-            }
-            return Response::json(['error' => $body], $error->status, $error->headers);
+            return Response::error($error->errorCode, $error->getMessage(), $error->status, $error->details, $error->headers);
         }
         if ($error instanceof \PDOException) {
             $code = $error->errorInfo[1] ?? null;
             if (in_array($code, [1062, 1451, 1452], true)) {
-                return Response::json(['error' => ['code' => 'record_conflict', 'message' => 'The record conflicts with existing data.']], 409);
+                return Response::error('record_conflict', 'The record conflicts with existing data.', 409);
             }
             if ($code === 3819) {
-                return Response::json(['error' => ['code' => 'constraint_failed', 'message' => 'A database constraint was not satisfied.']], 422);
+                return Response::error('constraint_failed', 'A database constraint was not satisfied.', 422);
+            }
+            if (in_array($code, [1040, 2002, 2003, 2006, 2013], true)) {
+                return Response::error('service_unavailable', 'Database service is temporarily unavailable.', 503, [], ['Retry-After' => '5']);
             }
             if (in_array($code, [1205, 1213], true)) {
-                return Response::json(['error' => ['code' => 'transaction_busy', 'message' => 'Please retry the operation.']], 503, ['Retry-After' => '1']);
+                return Response::error('transaction_busy', 'Please retry the operation.', 503, [], ['Retry-After' => '1']);
             }
         }
         // Log only the exception type here. SQL and credentials must stay out of HTTP responses.
         error_log('Tour API failure: ' . get_class($error));
-        return Response::json(['error' => ['code' => 'internal_error', 'message' => 'Internal server error.']], 500);
+        return Response::error('internal_error', 'Internal server error.', 500);
     }
 }

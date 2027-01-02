@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Tour\Core\Database;
+use Tour\Core\ErrorHandler;
 use Tour\Core\HttpException;
 use Tour\Core\Request;
 use Tour\Core\Response;
@@ -49,6 +50,12 @@ expectHttp(404, static fn () => $router->dispatch(new Request('GET', '/missing')
 expectHttp(405, static fn () => $router->dispatch(new Request('POST', '/api/items/42')));
 $router->add('GET', '/api/items/search', static fn (Request $r): Response => Response::json(['search' => true]));
 check(json_decode($router->dispatch(new Request('GET', '/api/items/search'))->body, true)['search'] === true, 'Literal route precedence failed.');
+
+$dbError = new PDOException('Sensitive diagnostic');
+$dbError->errorInfo = ['HY000', 2002, 'Sensitive diagnostic'];
+$unavailable = ErrorHandler::response($dbError);
+check($unavailable->status === 503 && !str_contains($unavailable->body, 'Sensitive diagnostic'), 'Database error response failed.');
+check(json_decode($unavailable->body, true)['error']['code'] === 'service_unavailable', 'Database error code failed.');
 
 $order = [];
 $router->add('POST', '/api/items', static function (Request $r) use (&$order): Response {

@@ -64,6 +64,7 @@ final class CatalogService
             'packages' => ['plan_id', 'search'],
             'schedules' => ['package_id'],
         };
+        if ($guideUser !== null && $kind === 'tours') { $allowed = ['search']; }
         if ($management && $kind === 'packages') { $allowed[] = 'is_active'; }
         if ($management && $kind === 'schedules') { $allowed[] = 'status'; }
         Input::fields($query, array_merge($allowed, ['limit', 'offset']));
