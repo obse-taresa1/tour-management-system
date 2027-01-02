@@ -2,6 +2,8 @@
 
 ## Scope and setup
 
+The baseline below is followed by the [guide application migration](guide-applications.md), which extends guide_profiles and adds guide_review_events. Apply it once for both new and existing installations.
+
 The schema is in [tour_management.sql](../database/tour_management.sql). It targets MySQL 8.0.16 or later with InnoDB and utf8mb4. Create an empty database in phpMyAdmin or the hosting control panel, select it, then import the SQL file. The script creates ten tables and three triggers. It does not create users or require permission to create a database.
 
 Importing triggers requires the TRIGGER privilege. Some hosting configurations with binary logging impose additional restrictions on trigger creation. Confirm the hosting account can create triggers before deployment. The SQL uses the MySQL client DELIMITER directive for the trigger bodies.

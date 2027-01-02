@@ -70,7 +70,7 @@ if second.returncode == 0:
 customer = Client()
 customer.request("GET", "/api/auth/me", expected=401)
 customer.csrf()
-registration = {"full_name": "Test Customer", "email": f"customer-{suffix}@example.test", "password": password}
+registration = {"full_name": "Test Customer", "email": f"customer-{suffix}@example.test", "password": password, "password_confirmation": password}
 customer.request("POST", "/api/auth/register", registration, token=False, expected=403)
 customer.request("POST", "/api/auth/register", dict(registration, role="admin"), expected=422)
 customer.request("POST", "/api/auth/register", dict(registration, password="short"), expected=422)
@@ -92,11 +92,11 @@ guide.csrf()
 guide_email = f"guide-{suffix}@example.test"
 guide_data = {"full_name": "Test Guide", "email": guide_email, "password": password, "role": "tour_guide"}
 guide.request("POST", "/api/auth/register", guide_data, expected=422)
-guide_user = guide.request("POST", "/api/auth/register", dict(guide_data, professional_details="Licensed guide"), expected=201)["data"]["user"]
+guide_user = guide.request("POST", "/api/auth/register", dict(guide_data, password_confirmation=password, professional_details="Licensed guide", phone_number="+251911123456", address="Addis Ababa", qualifications="License", experience_years=2, languages_spoken="English"), expected=201)["data"]["user"]
 guide.login(guide_email, password)
 assert guide.request("GET", "/api/auth/me")["data"]["user"]["professional_details"] == "Licensed guide"
-guide.request("PATCH", "/api/auth/profile", {"full_name": "Test Guide", "email": guide_email, "professional_details": "Updated licence"})
-assert guide.request("GET", "/api/auth/me")["data"]["user"]["professional_details"] == "Updated licence"
+guide.request("PATCH", "/api/auth/profile", {"full_name": "Test Guide", "email": guide_email, "professional_details": "Updated licence"}, expected=422)
+assert guide.request("GET", "/api/auth/me")["data"]["user"]["professional_details"] == "Licensed guide"
 
 admin = Client()
 admin.csrf()

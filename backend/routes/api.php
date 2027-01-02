@@ -2,8 +2,11 @@
 declare(strict_types=1);
 
 use Tour\Controllers\AuthController;
+use Tour\Controllers\ManagementController;
+use Tour\Services\ManagementService;
 use Tour\Controllers\BookingController;
 use Tour\Controllers\GuideController;
+use Tour\Controllers\GuideApplicationController;
 use Tour\Controllers\PlaceController;
 use Tour\Controllers\TourPlanController;
 use Tour\Controllers\TourPackageController;
@@ -15,10 +18,12 @@ use Tour\Core\Database;
 use Tour\Core\Router;
 use Tour\Core\Session;
 use Tour\Middleware\AuthMiddleware;
+use Tour\Middleware\ApprovedGuideMiddleware;
 use Tour\Middleware\CsrfMiddleware;
 use Tour\Middleware\RoleMiddleware;
 use Tour\Models\User;
 use Tour\Services\AuthService;
+use Tour\Services\GuideApplicationService;
 use Tour\Services\HealthService;
 
 return static function (Router $router, array $config): void {
@@ -39,17 +44,22 @@ return static function (Router $router, array $config): void {
     $guides = new GuideController($catalog);
     $bookings = new BookingController(new BookingService($database));
     $management = new RoleMiddleware(['admin', 'manager']);
+    $overview = new ManagementController(new ManagementService($database));
+    $router->add('GET', '/api/management/overview', [$overview, 'overview'], [$auth, $management]);
+    $approved = new ApprovedGuideMiddleware($database);
+    $applications = new GuideApplicationController(new GuideApplicationService($database));
     $guide = new RoleMiddleware(['tour_guide']);
     $customer = new RoleMiddleware(['customer']);
 
     foreach (['places' => $places, 'tours' => $tours, 'packages' => $packages, 'schedules' => $schedules] as $path => $resource) {
-        $role = $path === 'tours' ? $guide : $management;
+        $role = $path === 'tours' ? new RoleMiddleware(['tour_guide', 'manager', 'admin']) : $management;
         $router->add('GET', '/api/' . $path, [$resource, 'index']);
         $router->add('GET', '/api/' . $path . '/:id', [$resource, 'show']);
-        $router->add('POST', '/api/' . $path, [$resource, 'create'], [$auth, $role, $csrf]);
-        $router->add('PUT', '/api/' . $path . '/:id', [$resource, 'update'], [$auth, $role, $csrf]);
-        $router->add('PATCH', '/api/' . $path . '/:id', [$resource, 'update'], [$auth, $role, $csrf]);
-        $router->add('DELETE', '/api/' . $path . '/:id', [$resource, 'delete'], [$auth, $role, $csrf]);
+        $write = $path === 'tours' ? [$auth, $role, $approved, $csrf] : [$auth, $role, $csrf];
+        $router->add('POST', '/api/' . $path, [$resource, 'create'], $write);
+        $router->add('PUT', '/api/' . $path . '/:id', [$resource, 'update'], $write);
+        $router->add('PATCH', '/api/' . $path . '/:id', [$resource, 'update'], $write);
+        $router->add('DELETE', '/api/' . $path . '/:id', [$resource, 'delete'], $write);
     }
     foreach (['packages' => $packages, 'schedules' => $schedules] as $path => $resource) {
         $router->add('GET', '/api/management/' . $path, [$resource, 'manageIndex'], [$auth, $management]);
@@ -57,8 +67,8 @@ return static function (Router $router, array $config): void {
     }
     $router->add('GET', '/api/guides', [$guides, 'index'], [$auth, $management]);
     $router->add('GET', '/api/guides/:id', [$guides, 'show'], [$auth, $management]);
-    $router->add('GET', '/api/guides/me/tours', [$guides, 'plans'], [$auth, $guide]);
-    $router->add('GET', '/api/guides/me/schedules', [$guides, 'schedules'], [$auth, $guide]);
+    $router->add('GET', '/api/guides/me/tours', [$guides, 'plans'], [$auth, $guide, $approved]);
+    $router->add('GET', '/api/guides/me/schedules', [$guides, 'schedules'], [$auth, $guide, $approved]);
     $router->add('POST', '/api/schedules/:id/guides', [$guides, 'assign'], [$auth, $management, $csrf]);
     $router->add('DELETE', '/api/schedules/:id/guides/:guideId', [$guides, 'unassign'], [$auth, $management, $csrf]);
     $router->add('GET', '/api/schedules/:id/participants', [$bookings, 'scheduleParticipants'], [$auth]);
@@ -68,6 +78,11 @@ return static function (Router $router, array $config): void {
     $router->add('PATCH', '/api/bookings/:id/status', [$bookings, 'status'], [$auth, $csrf]);
     $router->add('PUT', '/api/bookings/:id/participants', [$bookings, 'participants'], [$auth, $csrf]);
 
+    $router->add('GET', '/api/guide-applications', [$applications, 'index'], [$auth, $admin]);
+    $router->add('GET', '/api/guide-applications/:id', [$applications, 'show'], [$auth, $admin]);
+    $router->add('PATCH', '/api/guide-applications/:id', [$applications, 'review'], [$auth, $admin, $csrf]);
+    $router->add('GET', '/api/guide-application/me', [$applications, 'own'], [$auth, $guide]);
+    $router->add('PUT', '/api/guide-application/me', [$applications, 'updateOwn'], [$auth, $guide, $csrf]);
     $router->add('GET', '/api/health', [$health, 'show']);
     $router->add('GET', '/api/auth/csrf', [$controller, 'csrf']);
     $router->add('POST', '/api/auth/register', [$controller, 'register'], [$csrf]);

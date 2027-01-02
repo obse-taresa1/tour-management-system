@@ -8,7 +8,7 @@ The final stack is Core PHP with PDO and native PHP sessions, MySQL, and HTML, C
 
 ## Status
 
-The Core PHP backend, authentication, tour management and REST API reference are implemented. Frontend interfaces and external integrations remain for later phases.
+The Core PHP backend, authentication, tour management, REST API reference and responsive role-based frontend are implemented. External integrations remain for later phases.
 
 ## Documentation
 
@@ -19,15 +19,23 @@ The Core PHP backend, authentication, tour management and REST API reference are
 - [MySQL schema](database/tour_management.sql)
 - [Backend foundation](docs/backend-foundation.md)
 - [Authentication and user management](docs/authentication.md)
+- [Guide applications and database migration](docs/guide-applications.md)
 - [Core tour management](docs/tour-management.md)
+- [Phase 9 frontend and local launch](docs/frontend.md)
 - [REST API reference](docs/api-reference.md)
 - [Postman setup and API testing](docs/api-testing.md)
 - [MAMP setup and verification](docs/mamp-local-setup.md)
 
 ## Configuration
 
+Apply the [guide application migration](docs/guide-applications.md) after the baseline schema and before running the updated application.
+
 For MAMP local development, see the [MAMP setup guide](docs/mamp-local-setup.md). Copy backend/config/local.example.php to the ignored backend/config/local.php and configure your database. The .env.example file lists supported environment variables and is not loaded automatically. The backend foundation guide also covers XAMPP and hosting precautions.
 
 ## Git workflow
 
 Use `main` for stable milestones and `develop` for ongoing work. Create feature branches from `develop`, commit focused changes, and merge through pull requests.
+
+## Manager permissions
+
+See [Manager permissions and integration review](docs/manager-permissions.md) for access rules and dashboard definitions.

@@ -30,7 +30,7 @@ PACKAGE = {"id": 1, "plan_id": 1, "title": "City walk package", "description": "
 SCHEDULE = {"id": 1, "package_id": 1, "starts_at": "2030-05-01 09:00:00", "ends_at": "2030-05-01 11:00:00",
             "departure_info": "Museum entrance", "return_info": "Museum entrance", "capacity": 20, "status": "open",
             "available_seats": 19, "created_at": "2030-01-01 00:00:00", "updated_at": "2030-01-01 00:00:00"}
-GUIDE_ROW = {"id": 1, "user_id": 2, "professional_details": "Licensed guide", "full_name": "Example Guide", "is_active": 1}
+GUIDE_ROW = {"id": 1, "user_id": 2, "professional_details": "Licensed guide", "qualifications": "Licensed city guide", "experience_years": 4, "languages_spoken": "English, Amharic", "full_name": "Example Guide", "is_active": 1, "verification_status": "approved"}
 PARTICIPANT = {"id": 1, "full_name": "Example Tourist"}
 BOOKING = {"id": 1, "user_id": 1, "schedule_id": 1, "status": "pending", "price_per_person": "25.50",
            "currency": "USD", "created_at": "2030-01-01 00:00:00", "updated_at": "2030-01-01 00:00:00",
@@ -54,9 +54,9 @@ add("Health", "GET", "/api/health", PUBLIC, "Check PHP service health.", {"servi
 add("Authentication", "GET", "/api/auth/csrf", PUBLIC, "Start or reuse a session and obtain a CSRF token.",
     {"csrf_token": TOKEN}, capture={"csrfToken": "csrf_token"})
 add("Authentication", "POST", "/api/auth/register", PUBLIC, "Register a customer or tour guide.", {"user": USER},
-    body={"full_name": "Example Tourist", "email": "tourist@example.test", "password": "Example passphrase 123!", "role": "customer"},
+    body={"full_name": "Example Tourist", "email": "tourist@example.test", "password": "Example passphrase 123!", "password_confirmation": "Example passphrase 123!", "role": "customer"},
     status=201, capture={"userId": "user.id"}, errors=(409,),
-    notes="Role defaults to customer. A tour_guide also requires professional_details. Passwords must be 12-72 bytes.",
+    notes="Role defaults to customer. Password confirmation is required. Tour guides also require phone_number, address, qualifications, experience_years, languages_spoken and professional_details (biography). Guide applications start pending. Passwords must be 12-72 bytes.",
     postman_body={"full_name": "{{registerName}}", "email": "{{registerEmail}}", "password": "{{registerPassword}}", "role": "customer"})
 add("Authentication", "POST", "/api/auth/login", PUBLIC, "Authenticate and rotate the session and CSRF token.",
     {"user": USER, "csrf_token": TOKEN}, body={"email": "tourist@example.test", "password": "Example passphrase 123!"},
@@ -68,7 +68,7 @@ add("Authentication", "GET", "/api/auth/me", SESSION, "Read the current profile.
 add("Authentication", "PATCH", "/api/auth/profile", SESSION, "Update the current profile.", {"user": USER},
     body={"full_name": "Example Tourist", "email": "tourist@example.test"}, errors=(409,),
     postman_body={"full_name": "{{profileName}}", "email": "{{profileEmail}}"},
-    notes="Full name and email are required. Guides may also supply professional_details.")
+    notes="Full name and email are required. Guide application fields are managed through the guide application endpoint.")
 add("Authentication", "PATCH", "/api/auth/password", SESSION, "Change the password and rotate the current session token.",
     {"message": "Password changed.", "csrf_token": TOKEN},
     body={"current_password": "Example passphrase 123!", "new_password": "Another example passphrase 456!"},
@@ -85,7 +85,7 @@ resources = [
     ("Places", "places", "placeId", PLACE, PLACE_BODY, STAFF,
      dict(PAGING, country="Exact country", city="Exact city", search="Name, city or country substring"),
      {"description": "Updated museum"}),
-    ("Tour plans", "tours", "tourId", TOUR, TOUR_BODY, GUIDE,
+    ("Tour plans", "tours", "tourId", TOUR, TOUR_BODY, "Admin, Manager or Tour Guide",
      dict(PAGING, guide_id="Guide profile ID", search="Title or description substring"), {"title": "Updated city walk"}),
     ("Packages", "packages", "packageId", PACKAGE, PACKAGE_BODY, STAFF,
      dict(PAGING, plan_id="Tour plan ID", search="Title or description substring"), {"price_per_person": "30.00"}),
@@ -95,7 +95,7 @@ resources = [
 for folder, path, idvar, row, body, writer, query, patch in resources:
     notes = {
         "places": "Image URL is optional and must use HTTP or HTTPS.",
-        "tours": "Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+        "tours": "Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
         "packages": "Provide 1-100 unique place IDs. Price is a decimal string and currency is three uppercase letters. Public reads show active packages.",
         "schedules": "Use future UTC timestamps. Package ID cannot change after creation. Capacity cannot fall below reserved seats. Public reads show future open schedules for active packages.",
     }[path]
@@ -117,11 +117,34 @@ for path, row, idvar, extra in [
 ]:
     query = dict(PAGING, **({"plan_id": "Tour plan ID", "search": "Title or description substring"} if path == "packages" else {"package_id": "Package ID"}), **extra)
     add("Management views", "GET", "/api/management/" + path, STAFF, "List all " + path + " including inactive records.",
-        {path: [row]}, query=query)
+        {path: [dict(row, guides=[{"id":1,"full_name":"Example Guide","is_active":1,"verification_status":"approved"}]) if path == "schedules" else row]}, query=query)
     add("Management views", "GET", "/api/management/" + path + "/:id", STAFF, "Read a " + path + " record including inactive records.",
-        {"record": row}, idvar=idvar)
+        {"record": dict(row, guides=[{"id":1,"full_name":"Example Guide","is_active":1,"verification_status":"approved"}]) if path == "schedules" else row}, idvar=idvar,
+        notes="Management schedules include assigned guides and their current verification status." if path == "schedules" else "")
 
-add("Guides", "GET", "/api/guides", STAFF, "List guide profiles.", {"guides": [GUIDE_ROW]}, query=PAGING,
+APPLICATION_FIELDS = {"phone_number":"+251911123456", "address":"Addis Ababa", "qualifications":"Licensed guide",
+                      "experience_years":3, "languages_spoken":"English, Amharic", "professional_details":"City guide"}
+APPLICATION = {"id":1, "user_id":2, "full_name":"Example Guide", "email":"guide@example.test", "is_active":1,
+               **APPLICATION_FIELDS, "verification_status":"pending", "admin_remarks":None, "reviewed_by":None,
+               "reviewed_at":None, "created_at":"2030-01-01 00:00:00", "updated_at":"2030-01-01 00:00:00"}
+add("Guide applications", "GET", "/api/guide-applications", ADMIN, "List guide applications.",
+    {"applications":[APPLICATION]}, query={**PAGING,"status":"pending, approved, rejected or suspended"})
+add("Guide applications", "GET", "/api/guide-applications/:id", ADMIN, "Read an application and its review history.",
+    {"application":dict(APPLICATION, review_history=[])}, idvar="guideId")
+add("Guide applications", "PATCH", "/api/guide-applications/:id", ADMIN, "Review or change a guide's verification status.",
+    {"application":dict(APPLICATION, verification_status="approved", reviewed_by=1)}, body={"status":"approved"},
+    idvar="guideId", errors=(409,), notes="Pending may be approved or rejected, approved may be suspended, and suspended may be approved. Rejection and suspension require remarks. Approval requires a complete application and active account.")
+add("Guide applications", "GET", "/api/guide-application/me", GUIDE, "Read the signed-in guide's application.",
+    {"application":APPLICATION})
+add("Guide applications", "PUT", "/api/guide-application/me", GUIDE, "Update or resubmit a pending or rejected application.",
+    {"application":APPLICATION}, body=APPLICATION_FIELDS, errors=(409,),
+    notes="Submit every application field. A rejected application returns to pending. Status and review fields cannot be supplied.")
+add("Management views", "GET", "/api/management/overview", STAFF, "Read live operational counts.",
+    {"overview": {"destinations": 1, "packages": 1, "upcoming_schedules": 1, "active_schedules": 1,
+                  "approved_active_guides": 1, "bookings": 2, "pending_bookings": 1, "confirmed_bookings": 1,
+                  "reserved_participants": 3, "guide_attention": 0}})
+add("Guides", "GET", "/api/guides", STAFF, "List guide profiles.", {"guides": [GUIDE_ROW]},
+    query=dict(PAGING, available_for_schedule_id="Optional schedule ID; returns approved active guides without a conflicting assignment"),
     capture={"guideId": "MATCH_GUIDE"}, notes="guideId is captured only when userId matches a returned guide's user_id.")
 add("Guides", "GET", "/api/guides/:id", STAFF, "Read a guide profile.", {"guide": GUIDE_ROW}, idvar="guideId")
 add("Guides", "GET", "/api/guides/me/tours", GUIDE, "List the signed-in guide's plans.", {"tours": [TOUR]}, query=dict(PAGING, search="Title or description substring"), errors=(404,))
@@ -218,7 +241,7 @@ def markdown():
         if e["status"] == 201 and e["folder"] in ("Places", "Tour plans", "Packages", "Schedules", "Bookings"):
             out += ["", "New records include a relative Location header."]
     out += ["", "## Postman", "",
-            "Import postman/Tour-Management.postman_collection.json and postman/Tour-Management-local.postman_environment.json. Select the environment and run the CSRF request before login. Set loginEmail and loginPassword locally for the required role. Postman must retain cookies for the base URL. Use a disposable database for write requests. Set allowWrites to the text true and, separately, allowDeletes to the text true only when intended. For guide registration set registerRole to tour_guide and provide guideDetails. The collection captures IDs from creation responses; check them before any update or delete. The guide ID is a profile ID. No credentials are included.", ""]
+            "Import postman/Tour-Management.postman_collection.json and postman/Tour-Management-local.postman_environment.json. Select the environment and run the CSRF request before login. Set loginEmail and loginPassword locally for the required role. Postman must retain cookies for the base URL. Use a disposable database for write requests. Set allowWrites to the text true and, separately, allowDeletes to the text true only when intended. For guide registration set registerRole to tour_guide and populate all guide application variables. An administrator must approve the application before guide operations are available. The collection captures IDs from creation responses; check them before any update or delete. The guide ID is a profile ID. No credentials are included.", ""]
     return "\n".join(out)
 
 def var_for_path(e):
@@ -277,8 +300,9 @@ def item(e):
         pre = [
             "const role = pm.variables.get('registerRole');",
             "const details = pm.variables.get('guideDetails');",
-            "const registration = {full_name: pm.variables.get('registerName'), email: pm.variables.get('registerEmail'), password: pm.variables.get('registerPassword'), role: role};",
-            "if (role === 'tour_guide') registration.professional_details = details;",
+            "const password = pm.variables.get('registerPassword');",
+            "const registration = {full_name: pm.variables.get('registerName'), email: pm.variables.get('registerEmail'), password: password, password_confirmation: password, role: role};",
+            "if (role === 'tour_guide') Object.assign(registration, {professional_details:details, phone_number:pm.variables.get('guidePhone'), address:pm.variables.get('guideAddress'), qualifications:pm.variables.get('guideQualifications'), experience_years:Number(pm.variables.get('guideExperience')), languages_spoken:pm.variables.get('guideLanguages')});",
             "pm.variables.set('registrationBody', JSON.stringify(registration));",
         ] + pre
         pre = [line.replace("const blocked = ", "const blocked = (role !== 'customer' && role !== 'tour_guide') || (role === 'tour_guide' && !details) || ") if line.startswith("const blocked = ") else line for line in pre]
@@ -308,7 +332,7 @@ def collection():
 def environment():
     values = {"baseUrl": "http://localhost/tour-management-system/public", "allowWrites": "false", "allowDeletes": "false",
               "loginEmail": "", "loginPassword": "", "registerName": "Example Tourist", "registerEmail": "",
-              "registerPassword": "", "registerRole": "customer", "guideDetails": "", "profileName": "", "profileEmail": "",
+              "registerPassword": "", "registerRole": "customer", "guideDetails": "", "guidePhone": "", "guideAddress": "", "guideQualifications": "", "guideExperience": "", "guideLanguages": "", "profileName": "", "profileEmail": "",
               "currentPassword": "", "newPassword": "", "csrfToken": "",
               "userId": "", "guideId": "", "placeId": "", "tourId": "", "packageId": "", "scheduleId": "", "bookingId": ""}
     secret = {"loginPassword", "registerPassword", "currentPassword", "newPassword", "csrfToken"}

@@ -1,5 +1,6 @@
 Require all granted
 Options -Indexes
+DirectoryIndex index.html index.php
 RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

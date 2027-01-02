@@ -40,7 +40,7 @@ final class CatalogService
         return $row ?? throw new HttpException(404, 'not_found', 'Record not found.');
     }
 
-    private function enrich(string $kind, array $row): array
+    private function enrich(string $kind, array $row, bool $management = false): array
     {
         if ($kind === 'packages') {
             $row['place_ids'] = array_map('intval', array_column($this->db->fetchAll(
@@ -50,6 +50,7 @@ final class CatalogService
         }
         if ($kind === 'schedules') {
             $row['available_seats'] = max(0, (int) $row['capacity'] - $this->bookings->reserved((int) $row['id']));
+            if ($management) { $row['guides'] = $this->guides->forSchedule((int) $row['id']); }
         }
         return $row;
     }
@@ -87,7 +88,7 @@ final class CatalogService
         if (!$management && $kind === 'packages') { $filters['is_active'] = 1; }
         if (!$management && $kind === 'schedules') { $filters['status'] = 'open'; }
         $rows = $this->models[$kind]->all($filters, $limit, $offset, $kind === 'schedules' && !$management);
-        return array_map(fn ($row) => $this->enrich($kind, $row), $rows);
+        return array_map(fn ($row) => $this->enrich($kind, $row, $management), $rows);
     }
 
     public function get(string $kind, int $id, bool $management = false): array
@@ -102,16 +103,21 @@ final class CatalogService
                 throw new HttpException(404, 'not_found', 'Record not found.');
             }
         }
-        return $this->enrich($kind, $row);
+        return $this->enrich($kind, $row, $management);
     }
 
     private function authorize(string $kind, array $actor, ?array $row): ?int
     {
         if ($kind === 'tours') {
+            if (in_array($actor['role'], ['admin', 'manager'], true)) { return null; }
             if ($actor['role'] !== 'tour_guide') {
-                throw new HttpException(403, 'forbidden', 'Only guides can manage their tour plans.');
+                throw new HttpException(403, 'forbidden', 'Tour plan management access required.');
             }
-            $guide = $this->required($this->guides->forUser((int) $actor['id']));
+            $profile = $this->required($this->guides->forUser((int) $actor['id']));
+            $guide = $this->required($this->guides->find((int) $profile['id'], true));
+            if (!(bool) $guide['is_active'] || $guide['verification_status'] !== 'approved') {
+                throw new HttpException(403, 'guide_not_approved', 'Guide approval is required for this operation.');
+            }
             if ($row !== null && (int) $row['guide_id'] !== (int) $guide['id']) {
                 throw new HttpException(403, 'forbidden', 'This plan belongs to another guide.');
             }
@@ -125,7 +131,11 @@ final class CatalogService
 
     public function save(string $kind, ?int $id, array $input, array $actor, bool $replace = false): array
     {
-        Input::fields($input, self::FIELDS[$kind]);
+        $fields = self::FIELDS[$kind];
+        if ($kind === 'tours' && $id === null && in_array($actor['role'], ['admin', 'manager'], true)) {
+            $fields[] = 'guide_id';
+        }
+        Input::fields($input, $fields);
         if ($input === []) { Input::fail('body', 'Provide at least one field.'); }
         return $this->db->transaction(function () use ($kind, $id, $input, $actor, $replace): array {
             $model = $this->models[$kind];
@@ -146,7 +156,16 @@ final class CatalogService
                 }
                 $data['image_url'] = $url;
             } elseif ($kind === 'tours') {
-                if ($old === null) { $data['guide_id'] = $guide; }
+                if ($old === null) {
+                    if ($guide === null) {
+                        $guide = Input::integer($data['guide_id'] ?? null, 'guide_id');
+                        $owner = $this->required($this->guides->find($guide, true));
+                        if (!(bool) $owner['is_active'] || $owner['verification_status'] !== 'approved') {
+                            Input::fail('guide_id', 'Select an approved, active guide.');
+                        }
+                    }
+                    $data['guide_id'] = $guide;
+                }
                 $data['title'] = Input::text($data['title'] ?? null, 'title', 200);
                 $data['description'] = Input::text($data['description'] ?? null, 'description', 10000);
             } elseif ($kind === 'packages') {
@@ -247,8 +266,11 @@ final class CatalogService
                 }
                 return;
             }
-            if (!(bool) $guide['is_active'] || $schedule['status'] === 'cancelled') {
-                throw new HttpException(409, 'guide_unavailable', 'Guide or schedule is unavailable.');
+            if (!(bool) $guide['is_active'] || $guide['verification_status'] !== 'approved') {
+                throw new HttpException(409, 'guide_unavailable', 'Only approved, active guides can be assigned.');
+            }
+            if ($schedule['status'] === 'cancelled') {
+                throw new HttpException(409, 'guide_unavailable', 'A cancelled schedule cannot receive a guide.');
             }
             $this->checkOverlap($guideId, $scheduleId, $schedule['starts_at'], $schedule['ends_at']);
             $this->guides->assign($scheduleId, $guideId);
@@ -257,8 +279,14 @@ final class CatalogService
 
     public function guideList(array $query): array
     {
-        Input::fields($query, ['limit', 'offset']);
-        return $this->guides->all(...Input::pagination($query));
+        Input::fields($query, ['limit', 'offset', 'available_for_schedule_id']);
+        [$limit, $offset] = Input::pagination($query);
+        if (isset($query['available_for_schedule_id'])) {
+            $id = Input::integer($query['available_for_schedule_id'], 'available_for_schedule_id');
+            $schedule = $this->required($this->models['schedules']->find($id));
+            return $schedule['status'] === 'cancelled' ? [] : $this->guides->availableForSchedule($schedule, $limit, $offset);
+        }
+        return $this->guides->all($limit, $offset);
     }
 
     public function guide(int $id): array

@@ -9,7 +9,7 @@ Paths are relative to the public application URL. On the MAMP setup, use http://
 | Route | Methods | Access |
 | --- | --- | --- |
 | /api/places and /api/places/:id | GET, POST, PUT, PATCH, DELETE | Public reads, Admin or Manager writes |
-| /api/tours and /api/tours/:id | GET, POST, PUT, PATCH, DELETE | Public reads, guide writes to own plans |
+| /api/tours and /api/tours/:id | GET, POST, PUT, PATCH, DELETE | Public reads, guides write to own plans, Admin or Manager writes to any plan |
 | /api/packages and /api/packages/:id | GET, POST, PUT, PATCH, DELETE | Public reads, Admin or Manager writes |
 | /api/schedules and /api/schedules/:id | GET, POST, PUT, PATCH, DELETE | Public reads, Admin or Manager writes |
 | /api/management/packages and /api/management/packages/:id | GET | Admin or Manager, including inactive packages |
@@ -24,7 +24,9 @@ Paths are relative to the public application URL. On the MAMP setup, use http://
 | /api/bookings/:id/status | PATCH | Authorized status transitions |
 | /api/bookings/:id/participants | PUT | Customer on own pending booking, Admin or Manager on pending or confirmed bookings |
 
-Collection GET and creation POST use the collection path. PUT, PATCH and DELETE use the ID path. PUT replaces the editable fields and requires the full representation. PATCH changes supplied fields. Public package reads show active packages. Public schedule reads show future open schedules for active packages. Guide professional details are maintained through the Phase 6 profile endpoint. Guide accounts are registered through Phase 6.
+Collection GET and creation POST use the collection path. PUT, PATCH and DELETE use the ID path. PUT replaces the editable fields and requires the full representation. PATCH changes supplied fields. Public package reads show active packages. Public schedule reads show future open schedules for active packages. Guide applications are maintained through the [guide application workflow](guide-applications.md). Only approved, active guides can receive assignments or access guide operations. Management schedule responses include assigned guide names and current verification statuses, including suspended guides. Guide accounts are registered through Phase 6.
+
+Admins and Managers can create a plan for an active guide by supplying its guide_id with title and description. Guides omit guide_id and own the created plan. Plan ownership is fixed after creation.
 
 List routes accept limit and offset where applicable. Places also accept country, city and search. Tours accept guide_id and search. Packages accept plan_id and search. Schedules accept package_id. Management package lists accept is_active as 0 or 1, and management schedule lists accept status. Booking lists accept schedule_id, user_id and status. A customer can only request their own user_id.
 

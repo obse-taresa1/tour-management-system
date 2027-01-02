@@ -224,7 +224,7 @@
                 "register"
               ]
             },
-            "description": "Public. Register a customer or tour guide. Role defaults to customer. A tour_guide also requires professional_details. Passwords must be 12-72 bytes.",
+            "description": "Public. Register a customer or tour guide. Role defaults to customer. Password confirmation is required. Tour guides also require phone_number, address, qualifications, experience_years, languages_spoken and professional_details (biography). Guide applications start pending. Passwords must be 12-72 bytes.",
             "body": {
               "mode": "raw",
               "raw": "{{registrationBody}}",
@@ -243,8 +243,9 @@
                 "exec": [
                   "const role = pm.variables.get('registerRole');",
                   "const details = pm.variables.get('guideDetails');",
-                  "const registration = {full_name: pm.variables.get('registerName'), email: pm.variables.get('registerEmail'), password: pm.variables.get('registerPassword'), role: role};",
-                  "if (role === 'tour_guide') registration.professional_details = details;",
+                  "const password = pm.variables.get('registerPassword');",
+                  "const registration = {full_name: pm.variables.get('registerName'), email: pm.variables.get('registerEmail'), password: password, password_confirmation: password, role: role};",
+                  "if (role === 'tour_guide') Object.assign(registration, {professional_details:details, phone_number:pm.variables.get('guidePhone'), address:pm.variables.get('guideAddress'), qualifications:pm.variables.get('guideQualifications'), experience_years:Number(pm.variables.get('guideExperience')), languages_spoken:pm.variables.get('guideLanguages')});",
                   "pm.variables.set('registrationBody', JSON.stringify(registration));",
                   "const required = [\"csrfToken\", \"registerEmail\", \"registerName\", \"registerPassword\", \"registerRole\"];",
                   "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
@@ -303,7 +304,7 @@
                     "register"
                   ]
                 },
-                "description": "Public. Register a customer or tour guide. Role defaults to customer. A tour_guide also requires professional_details. Passwords must be 12-72 bytes.",
+                "description": "Public. Register a customer or tour guide. Role defaults to customer. Password confirmation is required. Tour guides also require phone_number, address, qualifications, experience_years, languages_spoken and professional_details (biography). Guide applications start pending. Passwords must be 12-72 bytes.",
                 "body": {
                   "mode": "raw",
                   "raw": "{{registrationBody}}",
@@ -674,7 +675,7 @@
                 "profile"
               ]
             },
-            "description": "Signed-in user. Update the current profile. Full name and email are required. Guides may also supply professional_details.",
+            "description": "Signed-in user. Update the current profile. Full name and email are required. Guide application fields are managed through the guide application endpoint.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"full_name\": \"{{profileName}}\",\n  \"email\": \"{{profileEmail}}\"\n}",
@@ -746,7 +747,7 @@
                     "profile"
                   ]
                 },
-                "description": "Signed-in user. Update the current profile. Full name and email are required. Guides may also supply professional_details.",
+                "description": "Signed-in user. Update the current profile. Full name and email are required. Guide application fields are managed through the guide application endpoint.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"full_name\": \"{{profileName}}\",\n  \"email\": \"{{profileEmail}}\"\n}",
@@ -2047,7 +2048,7 @@
                 }
               ]
             },
-            "description": "Public. List tour plans. Guides can modify only their own plans. The guide profile ID is assigned by the server."
+            "description": "Public. List tour plans. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation."
           },
           "event": [
             {
@@ -2127,7 +2128,7 @@
                     }
                   ]
                 },
-                "description": "Public. List tour plans. Guides can modify only their own plans. The guide profile ID is assigned by the server."
+                "description": "Public. List tour plans. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation."
               },
               "status": "OK",
               "code": 200,
@@ -2163,7 +2164,7 @@
                 "{{tourId}}"
               ]
             },
-            "description": "Public. Read one tour plan. Guides can modify only their own plans. The guide profile ID is assigned by the server."
+            "description": "Public. Read one tour plan. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation."
           },
           "event": [
             {
@@ -2218,7 +2219,7 @@
                     "{{tourId}}"
                   ]
                 },
-                "description": "Public. Read one tour plan. Guides can modify only their own plans. The guide profile ID is assigned by the server."
+                "description": "Public. Read one tour plan. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation."
               },
               "status": "OK",
               "code": 200,
@@ -2261,7 +2262,7 @@
                 "tours"
               ]
             },
-            "description": "Tour Guide. Create a record. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+            "description": "Admin, Manager or Tour Guide. Create a record. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"City walk\",\n  \"description\": \"Guided city walk\"\n}",
@@ -2334,7 +2335,7 @@
                     "tours"
                   ]
                 },
-                "description": "Tour Guide. Create a record. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+                "description": "Admin, Manager or Tour Guide. Create a record. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"title\": \"City walk\",\n  \"description\": \"Guided city walk\"\n}",
@@ -2387,7 +2388,7 @@
                 "{{tourId}}"
               ]
             },
-            "description": "Tour Guide. Replace editable fields. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+            "description": "Admin, Manager or Tour Guide. Replace editable fields. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"City walk\",\n  \"description\": \"Guided city walk\"\n}",
@@ -2459,7 +2460,7 @@
                     "{{tourId}}"
                   ]
                 },
-                "description": "Tour Guide. Replace editable fields. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+                "description": "Admin, Manager or Tour Guide. Replace editable fields. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"title\": \"City walk\",\n  \"description\": \"Guided city walk\"\n}",
@@ -2512,7 +2513,7 @@
                 "{{tourId}}"
               ]
             },
-            "description": "Tour Guide. Update supplied fields. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+            "description": "Admin, Manager or Tour Guide. Update supplied fields. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Updated city walk\"\n}",
@@ -2584,7 +2585,7 @@
                     "{{tourId}}"
                   ]
                 },
-                "description": "Tour Guide. Update supplied fields. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+                "description": "Admin, Manager or Tour Guide. Update supplied fields. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"title\": \"Updated city walk\"\n}",
@@ -2633,7 +2634,7 @@
                 "{{tourId}}"
               ]
             },
-            "description": "Tour Guide. Delete an unreferenced record. Referenced records and schedules with booking history cannot be deleted."
+            "description": "Admin, Manager or Tour Guide. Delete an unreferenced record. Referenced records and schedules with booking history cannot be deleted."
           },
           "event": [
             {
@@ -2692,7 +2693,7 @@
                     "{{tourId}}"
                   ]
                 },
-                "description": "Tour Guide. Delete an unreferenced record. Referenced records and schedules with booking history cannot be deleted."
+                "description": "Admin, Manager or Tour Guide. Delete an unreferenced record. Referenced records and schedules with booking history cannot be deleted."
               },
               "status": "OK",
               "code": 200,
@@ -4509,7 +4510,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"schedules\": [\n      {\n        \"id\": 1,\n        \"package_id\": 1,\n        \"starts_at\": \"2030-05-01 09:00:00\",\n        \"ends_at\": \"2030-05-01 11:00:00\",\n        \"departure_info\": \"Museum entrance\",\n        \"return_info\": \"Museum entrance\",\n        \"capacity\": 20,\n        \"status\": \"open\",\n        \"available_seats\": 19,\n        \"created_at\": \"2030-01-01 00:00:00\",\n        \"updated_at\": \"2030-01-01 00:00:00\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"schedules\": [\n      {\n        \"id\": 1,\n        \"package_id\": 1,\n        \"starts_at\": \"2030-05-01 09:00:00\",\n        \"ends_at\": \"2030-05-01 11:00:00\",\n        \"departure_info\": \"Museum entrance\",\n        \"return_info\": \"Museum entrance\",\n        \"capacity\": 20,\n        \"status\": \"open\",\n        \"available_seats\": 19,\n        \"created_at\": \"2030-01-01 00:00:00\",\n        \"updated_at\": \"2030-01-01 00:00:00\",\n        \"guides\": [\n          {\n            \"id\": 1,\n            \"full_name\": \"Example Guide\",\n            \"is_active\": 1,\n            \"verification_status\": \"approved\"\n          }\n        ]\n      }\n    ]\n  }\n}"
             }
           ]
         },
@@ -4535,7 +4536,7 @@
                 "{{scheduleId}}"
               ]
             },
-            "description": "Admin or Manager. Read a schedules record including inactive records. "
+            "description": "Admin or Manager. Read a schedules record including inactive records. Management schedules include assigned guides and their current verification status."
           },
           "event": [
             {
@@ -4591,7 +4592,7 @@
                     "{{scheduleId}}"
                   ]
                 },
-                "description": "Admin or Manager. Read a schedules record including inactive records. "
+                "description": "Admin or Manager. Read a schedules record including inactive records. Management schedules include assigned guides and their current verification status."
               },
               "status": "OK",
               "code": 200,
@@ -4602,7 +4603,664 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"record\": {\n      \"id\": 1,\n      \"package_id\": 1,\n      \"starts_at\": \"2030-05-01 09:00:00\",\n      \"ends_at\": \"2030-05-01 11:00:00\",\n      \"departure_info\": \"Museum entrance\",\n      \"return_info\": \"Museum entrance\",\n      \"capacity\": 20,\n      \"status\": \"open\",\n      \"available_seats\": 19,\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\"\n    }\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"record\": {\n      \"id\": 1,\n      \"package_id\": 1,\n      \"starts_at\": \"2030-05-01 09:00:00\",\n      \"ends_at\": \"2030-05-01 11:00:00\",\n      \"departure_info\": \"Museum entrance\",\n      \"return_info\": \"Museum entrance\",\n      \"capacity\": 20,\n      \"status\": \"open\",\n      \"available_seats\": 19,\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"guides\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Guide\",\n          \"is_active\": 1,\n          \"verification_status\": \"approved\"\n        }\n      ]\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/management/overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/management/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "management",
+                "overview"
+              ]
+            },
+            "description": "Admin or Manager. Read live operational counts. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = false;",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/management/overview",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "management",
+                    "overview"
+                  ]
+                },
+                "description": "Admin or Manager. Read live operational counts. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"overview\": {\n      \"destinations\": 1,\n      \"packages\": 1,\n      \"upcoming_schedules\": 1,\n      \"active_schedules\": 1,\n      \"approved_active_guides\": 1,\n      \"bookings\": 2,\n      \"pending_bookings\": 1,\n      \"confirmed_bookings\": 1,\n      \"reserved_participants\": 3,\n      \"guide_attention\": 0\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Guide applications",
+      "item": [
+        {
+          "name": "GET /api/guide-applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guide-applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guide-applications"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Integer 1-100, default 50",
+                  "disabled": true
+                },
+                {
+                  "key": "offset",
+                  "value": "",
+                  "description": "Integer 0-10000000, default 0",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "pending, approved, rejected or suspended",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Admin. List guide applications. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = false;",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guide-applications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guide-applications"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "description": "Integer 1-100, default 50",
+                      "disabled": true
+                    },
+                    {
+                      "key": "offset",
+                      "value": "",
+                      "description": "Integer 0-10000000, default 0",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "description": "pending, approved, rejected or suspended",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Admin. List guide applications. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"applications\": [\n      {\n        \"id\": 1,\n        \"user_id\": 2,\n        \"full_name\": \"Example Guide\",\n        \"email\": \"guide@example.test\",\n        \"is_active\": 1,\n        \"phone_number\": \"+251911123456\",\n        \"address\": \"Addis Ababa\",\n        \"qualifications\": \"Licensed guide\",\n        \"experience_years\": 3,\n        \"languages_spoken\": \"English, Amharic\",\n        \"professional_details\": \"City guide\",\n        \"verification_status\": \"pending\",\n        \"admin_remarks\": null,\n        \"reviewed_by\": null,\n        \"reviewed_at\": null,\n        \"created_at\": \"2030-01-01 00:00:00\",\n        \"updated_at\": \"2030-01-01 00:00:00\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/guide-applications/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guide-applications/{{guideId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guide-applications",
+                "{{guideId}}"
+              ]
+            },
+            "description": "Admin. Read an application and its review history. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"guideId\"];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = false;",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guide-applications/{{guideId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guide-applications",
+                    "{{guideId}}"
+                  ]
+                },
+                "description": "Admin. Read an application and its review history. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"application\": {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"full_name\": \"Example Guide\",\n      \"email\": \"guide@example.test\",\n      \"is_active\": 1,\n      \"phone_number\": \"+251911123456\",\n      \"address\": \"Addis Ababa\",\n      \"qualifications\": \"Licensed guide\",\n      \"experience_years\": 3,\n      \"languages_spoken\": \"English, Amharic\",\n      \"professional_details\": \"City guide\",\n      \"verification_status\": \"pending\",\n      \"admin_remarks\": null,\n      \"reviewed_by\": null,\n      \"reviewed_at\": null,\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"review_history\": []\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "PATCH /api/guide-applications/:id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guide-applications/{{guideId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guide-applications",
+                "{{guideId}}"
+              ]
+            },
+            "description": "Admin. Review or change a guide's verification status. Pending may be approved or rejected, approved may be suspended, and suspended may be approved. Rejection and suspension require remarks. Approval requires a complete application and active account.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"csrfToken\", \"guideId\"];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = pm.environment.get('allowWrites') !== 'true';",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-CSRF-Token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guide-applications/{{guideId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guide-applications",
+                    "{{guideId}}"
+                  ]
+                },
+                "description": "Admin. Review or change a guide's verification status. Pending may be approved or rejected, approved may be suspended, and suspended may be approved. Rejection and suspension require remarks. Approval requires a complete application and active account.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"approved\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"application\": {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"full_name\": \"Example Guide\",\n      \"email\": \"guide@example.test\",\n      \"is_active\": 1,\n      \"phone_number\": \"+251911123456\",\n      \"address\": \"Addis Ababa\",\n      \"qualifications\": \"Licensed guide\",\n      \"experience_years\": 3,\n      \"languages_spoken\": \"English, Amharic\",\n      \"professional_details\": \"City guide\",\n      \"verification_status\": \"approved\",\n      \"admin_remarks\": null,\n      \"reviewed_by\": 1,\n      \"reviewed_at\": null,\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/guide-application/me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guide-application/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guide-application",
+                "me"
+              ]
+            },
+            "description": "Tour Guide. Read the signed-in guide's application. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = false;",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guide-application/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guide-application",
+                    "me"
+                  ]
+                },
+                "description": "Tour Guide. Read the signed-in guide's application. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"application\": {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"full_name\": \"Example Guide\",\n      \"email\": \"guide@example.test\",\n      \"is_active\": 1,\n      \"phone_number\": \"+251911123456\",\n      \"address\": \"Addis Ababa\",\n      \"qualifications\": \"Licensed guide\",\n      \"experience_years\": 3,\n      \"languages_spoken\": \"English, Amharic\",\n      \"professional_details\": \"City guide\",\n      \"verification_status\": \"pending\",\n      \"admin_remarks\": null,\n      \"reviewed_by\": null,\n      \"reviewed_at\": null,\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT /api/guide-application/me",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guide-application/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guide-application",
+                "me"
+              ]
+            },
+            "description": "Tour Guide. Update or resubmit a pending or rejected application. Submit every application field. A rejected application returns to pending. Status and review fields cannot be supplied.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone_number\": \"+251911123456\",\n  \"address\": \"Addis Ababa\",\n  \"qualifications\": \"Licensed guide\",\n  \"experience_years\": 3,\n  \"languages_spoken\": \"English, Amharic\",\n  \"professional_details\": \"City guide\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"csrfToken\"];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = pm.environment.get('allowWrites') !== 'true';",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-CSRF-Token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guide-application/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guide-application",
+                    "me"
+                  ]
+                },
+                "description": "Tour Guide. Update or resubmit a pending or rejected application. Submit every application field. A rejected application returns to pending. Status and review fields cannot be supplied.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone_number\": \"+251911123456\",\n  \"address\": \"Addis Ababa\",\n  \"qualifications\": \"Licensed guide\",\n  \"experience_years\": 3,\n  \"languages_spoken\": \"English, Amharic\",\n  \"professional_details\": \"City guide\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"application\": {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"full_name\": \"Example Guide\",\n      \"email\": \"guide@example.test\",\n      \"is_active\": 1,\n      \"phone_number\": \"+251911123456\",\n      \"address\": \"Addis Ababa\",\n      \"qualifications\": \"Licensed guide\",\n      \"experience_years\": 3,\n      \"languages_spoken\": \"English, Amharic\",\n      \"professional_details\": \"City guide\",\n      \"verification_status\": \"pending\",\n      \"admin_remarks\": null,\n      \"reviewed_by\": null,\n      \"reviewed_at\": null,\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\"\n    }\n  }\n}"
             }
           ]
         }
@@ -4641,6 +5299,12 @@
                   "key": "offset",
                   "value": "",
                   "description": "Integer 0-10000000, default 0",
+                  "disabled": true
+                },
+                {
+                  "key": "available_for_schedule_id",
+                  "value": "",
+                  "description": "Optional schedule ID; returns approved active guides without a conflicting assignment",
                   "disabled": true
                 }
               ]
@@ -4712,6 +5376,12 @@
                       "value": "",
                       "description": "Integer 0-10000000, default 0",
                       "disabled": true
+                    },
+                    {
+                      "key": "available_for_schedule_id",
+                      "value": "",
+                      "description": "Optional schedule ID; returns approved active guides without a conflicting assignment",
+                      "disabled": true
                     }
                   ]
                 },
@@ -4726,7 +5396,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"guides\": [\n      {\n        \"id\": 1,\n        \"user_id\": 2,\n        \"professional_details\": \"Licensed guide\",\n        \"full_name\": \"Example Guide\",\n        \"is_active\": 1\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"guides\": [\n      {\n        \"id\": 1,\n        \"user_id\": 2,\n        \"professional_details\": \"Licensed guide\",\n        \"qualifications\": \"Licensed city guide\",\n        \"experience_years\": 4,\n        \"languages_spoken\": \"English, Amharic\",\n        \"full_name\": \"Example Guide\",\n        \"is_active\": 1,\n        \"verification_status\": \"approved\"\n      }\n    ]\n  }\n}"
             }
           ]
         },
@@ -4817,7 +5487,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"guide\": {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"professional_details\": \"Licensed guide\",\n      \"full_name\": \"Example Guide\",\n      \"is_active\": 1\n    }\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"guide\": {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"professional_details\": \"Licensed guide\",\n      \"qualifications\": \"Licensed city guide\",\n      \"experience_years\": 4,\n      \"languages_spoken\": \"English, Amharic\",\n      \"full_name\": \"Example Guide\",\n      \"is_active\": 1,\n      \"verification_status\": \"approved\"\n    }\n  }\n}"
             }
           ]
         },
