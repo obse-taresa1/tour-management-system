@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 /backend/config/local.php
+/backend/config/external-contracts.local.php
 *.log
 
 # Editor and operating system files
@@ -10,3 +11,7 @@
 Thumbs.db
 .vscode/
 .idea/
+
+# Python test bytecode
+__pycache__/
+*.pyc

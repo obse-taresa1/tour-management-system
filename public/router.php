@@ -8,7 +8,7 @@ if (PHP_SAPI !== 'cli-server') {
 }
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 if ($path === '/') { $path = '/index.html'; }
-if ($path === '/index.html' || preg_match('~^/assets/(?:css|js|img)/[a-zA-Z0-9_.-]+$~D', $path)) {
+if (in_array($path, ['/index.html', '/tourist.html'], true) || preg_match('~^/assets/(?:css|js|img)/[a-zA-Z0-9_.-]+$~D', $path)) {
     $file = realpath(__DIR__ . $path);
     if ($file !== false && strncasecmp($file, __DIR__ . DIRECTORY_SEPARATOR, strlen(__DIR__) + 1) === 0 && is_file($file)) {
         $types = ['html' => 'text/html; charset=utf-8', 'css' => 'text/css; charset=utf-8',

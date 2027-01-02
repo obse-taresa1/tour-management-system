@@ -1,4 +1,5 @@
 import {api, collection, clearCsrf} from './api.js';
+import {externalView} from './external.js';
 import {h, icon, badge, button, titleCase} from './ui.js';
 import {labels, roleName, staff, navigation, canEdit, heading, dashboard, managerDashboard, listView, details, applicationView} from './views.js';
 import {modal, closeModal, authForm, profileForm, passwordForm, userRoleForm, confirmAction,
@@ -102,6 +103,12 @@ async function render() {
       const metrics = await dashboardMetrics();
       if (id !== generation) return;
       content.innerHTML = dashboard(user, metrics); return;
+    }
+    if (current === 'external') {
+      const container = document.createElement('div');
+      content.replaceChildren(container);
+      await externalView(container);
+      return;
     }
     if (current === 'profile') {
       const u = user;

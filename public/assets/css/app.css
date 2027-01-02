@@ -786,3 +786,5 @@ dialog::backdrop {
 
 .badge.approved { background: #dceee0; color: #285a39; }
 .badge.suspended { background: #f6e0dc; color: #87352d; }
+
+.service-result { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }

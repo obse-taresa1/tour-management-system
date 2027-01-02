@@ -48,6 +48,149 @@ Example error
 | 500 | internal_error | Unexpected server error. Internal details are not returned. |
 | 503 | transaction_busy / service_unavailable | A transaction is busy or the database is unavailable. Retry-After is provided. |
 
+## External services
+
+### GET /api/external/history
+
+List the customer's recorded external requests.
+
+**Access** Customer. **CSRF** Not required.
+**Success** 200.
+
+**Optional query parameters**
+- limit - Integer 1-100, default 50.
+- offset - Integer 0-10000000, default 0.
+
+Status is the last recorded value. Use the service status operation to refresh it.
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "requests": [
+      {
+        "id": 1,
+        "service": "hotel",
+        "mode": "mock",
+        "reference_id": "mock-example",
+        "status_snapshot": "requested",
+        "created_at": "2030-01-01 00:00:00",
+        "updated_at": "2030-01-01 00:00:00"
+      }
+    ]
+  }
+}
+~~~
+
+**Possible error statuses** 401, 403, 422, 500, 503.
+
+### GET /api/external/services
+
+Read integration mode and supported operations.
+
+**Access** Customer. **CSRF** Not required.
+**Success** 200.
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "mode": "mock",
+    "services": {
+      "hotel": [
+        "search",
+        "details",
+        "availability",
+        "reserve",
+        "status"
+      ]
+    }
+  }
+}
+~~~
+
+**Possible error statuses** 401, 403, 500, 503.
+
+### GET /api/external/:service/:operation
+
+Call a configured external service operation.
+
+**Access** Customer. **CSRF** Not required.
+**Success** 200.
+
+**Path parameters** service (positive integer), operation (positive integer).
+
+**Optional query parameters**
+- location - Required for hotel or restaurant search.
+
+Replace service and operation with supported values. Other operations require different fields; see external-integrations.md.
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "mode": "mock",
+    "service": "hotel",
+    "result": {
+      "items": [
+        {
+          "id": "mock-hotel-1",
+          "name": "Mock hotel",
+          "description": "Synthetic example"
+        }
+      ]
+    }
+  }
+}
+~~~
+
+**Possible error statuses** 401, 403, 404, 422, 500, 503.
+
+### POST /api/external/:service/:operation
+
+Request a reservation through the configured service.
+
+**Access** Customer. **CSRF** Required.
+**Success** 201.
+
+**Path parameters** service (positive integer), operation (positive integer).
+
+Use operation reserve. Input depends on the service. See external-integrations.md.
+
+**Request example**
+
+~~~json
+{
+  "id": "mock-hotel-1",
+  "check_in": "2030-05-01",
+  "check_out": "2030-05-02",
+  "guests": 2
+}
+~~~
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "mode": "mock",
+    "service": "hotel",
+    "result": {
+      "reservation": {
+        "id": "mock-example",
+        "status": "requested",
+        "description": "Simulated request"
+      }
+    }
+  }
+}
+~~~
+
+**Possible error statuses** 400, 401, 403, 404, 413, 415, 422, 500, 502, 503, 504.
+
 ## Health
 
 ### GET /api/health
@@ -2003,7 +2146,16 @@ List accessible bookings.
             "id": 1,
             "full_name": "Example Tourist"
           }
-        ]
+        ],
+        "schedule": {
+          "id": 1,
+          "package_id": 1,
+          "starts_at": "2030-05-01 09:00:00",
+          "ends_at": "2030-05-01 11:00:00",
+          "status": "open",
+          "package_title": "City walk",
+          "package_active": 1
+        }
       }
     ]
   }
@@ -2040,7 +2192,16 @@ Read a booking and its participants.
           "id": 1,
           "full_name": "Example Tourist"
         }
-      ]
+      ],
+      "schedule": {
+        "id": 1,
+        "package_id": 1,
+        "starts_at": "2030-05-01 09:00:00",
+        "ends_at": "2030-05-01 11:00:00",
+        "status": "open",
+        "package_title": "City walk",
+        "package_active": 1
+      }
     }
   }
 }
@@ -2090,7 +2251,16 @@ New bookings return 201. Reactivating a cancelled or rejected booking returns 20
           "id": 1,
           "full_name": "Example Tourist"
         }
-      ]
+      ],
+      "schedule": {
+        "id": 1,
+        "package_id": 1,
+        "starts_at": "2030-05-01 09:00:00",
+        "ends_at": "2030-05-01 11:00:00",
+        "status": "open",
+        "package_title": "City walk",
+        "package_active": 1
+      }
     }
   }
 }
@@ -2138,7 +2308,16 @@ Before departure, customers may cancel their own pending or confirmed booking. S
           "id": 1,
           "full_name": "Example Tourist"
         }
-      ]
+      ],
+      "schedule": {
+        "id": 1,
+        "package_id": 1,
+        "starts_at": "2030-05-01 09:00:00",
+        "ends_at": "2030-05-01 11:00:00",
+        "status": "open",
+        "package_title": "City walk",
+        "package_active": 1
+      }
     }
   }
 }
@@ -2188,7 +2367,16 @@ Provide 1-1000 participants. Staff may edit pending or confirmed bookings before
           "id": 1,
           "full_name": "Example Tourist"
         }
-      ]
+      ],
+      "schedule": {
+        "id": 1,
+        "package_id": 1,
+        "starts_at": "2030-05-01 09:00:00",
+        "ends_at": "2030-05-01 11:00:00",
+        "status": "open",
+        "package_title": "City walk",
+        "package_active": 1
+      }
     }
   }
 }
