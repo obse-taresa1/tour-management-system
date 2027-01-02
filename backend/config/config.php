@@ -28,5 +28,21 @@ return [
         'user' => (string) $env('DB_USER', ''),
         'password' => (string) $env('DB_PASSWORD', ''),
     ],
+    'external' => [
+        'mode' => in_array($env('EXTERNAL_MODE', 'disabled'), ['disabled','mock','real'], true)
+            && !($environment === 'production' && $env('EXTERNAL_MODE', 'disabled') === 'mock')
+            ? $env('EXTERNAL_MODE', 'disabled') : 'disabled',
+        'production' => $environment === 'production',
+        'scenario' => (string) $env('EXTERNAL_MOCK_SCENARIO', 'success'),
+        'connect_ms' => (int) $env('EXTERNAL_CONNECT_MS', 2000),
+        'timeout_ms' => (int) $env('EXTERNAL_TIMEOUT_MS', 8000),
+        'providers' => array_combine(['hotel','restaurant','taxi'], array_map(
+            static fn ($name) => [
+                'base_url' => (string) $env($name . '_API_BASE_URL', ''),
+                'header_name' => (string) $env($name . '_API_HEADER_NAME', ''),
+                'header_value' => (string) $env($name . '_API_HEADER_VALUE', ''),
+            ], ['HOTEL','RESTAURANT','TAXI']
+        )),
+    ],
     'session' => ['secure' => $environment === 'production'],
 ];

@@ -39,3 +39,7 @@ Use `main` for stable milestones and `develop` for ongoing work. Create feature 
 ## Manager permissions
 
 See [Manager permissions and integration review](docs/manager-permissions.md) for access rules and dashboard definitions.
+
+## External services
+
+See [Phase 10A external integration preparation](docs/external-integrations.md). Real provider integration remains pending for Phase 10B.

@@ -4,7 +4,7 @@ export const labels = {
   dashboard:'Dashboard', places:'Destinations', tours:'Tour plans', packages:'Tour packages',
   schedules:'Schedules', guides:'Tour guides', bookings:'Bookings', users:'User management',
   assigned:'Assigned tours', profile:'My profile', participants:'Participants',
-  applications:'Guide applications', application:'My guide application'
+  applications:'Guide applications', application:'My guide application', external:'External services'
 };
 export const descriptions = {
   places:'Explore destinations and the places that make each journey unique.',
@@ -26,7 +26,7 @@ export function navigation(user) {
   if (user?.role === 'manager') return ['dashboard','tours','packages','schedules','guides','places','bookings','profile'];
   if (user?.role === 'tour_guide') return user.verification_status === 'approved' ?
     ['dashboard','tours','assigned','application','profile'] : ['application','profile'];
-  return ['dashboard','places','packages','tours', ...(user ? ['bookings','profile'] : [])];
+  return ['dashboard','places','packages','tours', ...(user ? ['bookings','external','profile'] : [])];
 }
 export function canEdit(kind, user) {
   return (staff(user) && ['places','packages','schedules'].includes(kind)) ||

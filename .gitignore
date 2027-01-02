@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 /backend/config/local.php
+/backend/config/external-contracts.local.php
 *.log
 
 # Editor and operating system files

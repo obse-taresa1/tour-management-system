@@ -75,6 +75,14 @@ async function run() {
   const customer = await page();
   await register(customer,'ui-customer@example.test','UI Customer');
   await login(customer,'ui-customer@example.test');
+  if (process.env.EXTERNAL_MODE === 'mock') {
+    await go(customer,'External services');
+    await customer.getByText('Development mock mode.',{exact:false}).waitFor();
+    await customer.locator('#service-request [name=location]').fill('City');
+    await customer.getByRole('button',{name:'Run request'}).click();
+    await customer.getByRole('heading',{name:'Mock result'}).waitFor();
+    await customer.getByText('Mock Hotel',{exact:false}).first().waitFor();
+  }
   const manager = await page();
   await register(manager,'ui-manager@example.test','UI Manager');
   await go(admin,'User management');

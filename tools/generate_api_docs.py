@@ -49,6 +49,15 @@ def add(folder, method, path, access, purpose, response, *, body=None, query=Non
                           capture=capture or {}, errors=list(errors), extra_status=list(extra_status),
                           notes=notes, postman_body=postman_body))
 
+add("External services", "GET", "/api/external/services", CUSTOMER, "Read integration mode and supported operations.",
+    {"mode":"mock","services":{"hotel":["search","details","availability","reserve","status"]}})
+add("External services", "GET", "/api/external/:service/:operation", CUSTOMER, "Call a configured external service operation.",
+    {"mode":"mock","service":"hotel","result":{"items":[{"id":"mock-hotel-1","name":"Mock hotel","description":"Synthetic example"}]}},
+    query={"location":"Required for hotel or restaurant search"}, notes="Replace service and operation with supported values. Other operations require different fields; see external-integrations.md.")
+add("External services", "POST", "/api/external/:service/:operation", CUSTOMER, "Request a reservation through the configured service.",
+    {"mode":"mock","service":"hotel","result":{"reservation":{"id":"mock-example","status":"requested","description":"Simulated request"}}},
+    body={"id":"mock-hotel-1","check_in":"2030-05-01","check_out":"2030-05-02","guests":2}, status=201,
+    errors=(502,503,504), notes="Use operation reserve. Input depends on the service. See external-integrations.md.")
 add("Health", "GET", "/api/health", PUBLIC, "Check PHP service health.", {"service": "tour-management", "status": "ok"},
     notes="This endpoint does not check the database.")
 add("Authentication", "GET", "/api/auth/csrf", PUBLIC, "Start or reuse a session and obtain a CSRF token.",
@@ -245,7 +254,7 @@ def markdown():
     return "\n".join(out)
 
 def var_for_path(e):
-    return e["path"].replace(":guideId", "{{guideId}}").replace(":id", "{{" + (e["idvar"] or "id") + "}}")
+    return e["path"].replace(":service", "hotel").replace(":operation", "reserve" if e["method"] == "POST" else "search").replace(":guideId", "{{guideId}}").replace(":id", "{{" + (e["idvar"] or "id") + "}}")
 
 def postman_body(e):
     if e["postman_body"] is not None: return e["postman_body"]

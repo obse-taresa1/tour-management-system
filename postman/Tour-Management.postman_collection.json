@@ -6,6 +6,338 @@
   },
   "item": [
     {
+      "name": "External services",
+      "item": [
+        {
+          "name": "GET /api/external/services",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "services"
+              ]
+            },
+            "description": "Customer. Read integration mode and supported operations. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = false;",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/external/services",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "external",
+                    "services"
+                  ]
+                },
+                "description": "Customer. Read integration mode and supported operations. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"mode\": \"mock\",\n    \"services\": {\n      \"hotel\": [\n        \"search\",\n        \"details\",\n        \"availability\",\n        \"reserve\",\n        \"status\"\n      ]\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/external/:service/:operation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/hotel/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "hotel",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "location",
+                  "value": "",
+                  "description": "Required for hotel or restaurant search",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Customer. Call a configured external service operation. Replace service and operation with supported values. Other operations require different fields; see external-integrations.md."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = false;",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/external/hotel/search",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "external",
+                    "hotel",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "location",
+                      "value": "",
+                      "description": "Required for hotel or restaurant search",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Customer. Call a configured external service operation. Replace service and operation with supported values. Other operations require different fields; see external-integrations.md."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"mode\": \"mock\",\n    \"service\": \"hotel\",\n    \"result\": {\n      \"items\": [\n        {\n          \"id\": \"mock-hotel-1\",\n          \"name\": \"Mock hotel\",\n          \"description\": \"Synthetic example\"\n        }\n      ]\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /api/external/:service/:operation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/hotel/reserve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "hotel",
+                "reserve"
+              ]
+            },
+            "description": "Customer. Request a reservation through the configured service. Use operation reserve. Input depends on the service. See external-integrations.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"mock-hotel-1\",\n  \"check_in\": \"2030-05-01\",\n  \"check_out\": \"2030-05-02\",\n  \"guests\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"csrfToken\"];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = pm.environment.get('allowWrites') !== 'true';",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([201]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-CSRF-Token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/external/hotel/reserve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "external",
+                    "hotel",
+                    "reserve"
+                  ]
+                },
+                "description": "Customer. Request a reservation through the configured service. Use operation reserve. Input depends on the service. See external-integrations.md.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"mock-hotel-1\",\n  \"check_in\": \"2030-05-01\",\n  \"check_out\": \"2030-05-02\",\n  \"guests\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"mode\": \"mock\",\n    \"service\": \"hotel\",\n    \"result\": {\n      \"reservation\": {\n        \"id\": \"mock-example\",\n        \"status\": \"requested\",\n        \"description\": \"Simulated request\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Health",
       "item": [
         {
