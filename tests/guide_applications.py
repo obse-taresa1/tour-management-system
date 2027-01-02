@@ -76,6 +76,8 @@ guide.call("POST","/api/tours",{"title":"Forbidden","description":"Test"},status
 guide.call("PUT","/api/guide-application/me",{"verification_status":"approved"},status=422)
 customer.call("GET","/api/guide-applications",status=403)
 manager.call("PATCH",f"/api/guide-applications/{gid}",{"status":"approved"},status=403)
+manager.call("PATCH",f"/api/users/{manager_user['id']}/role",{"role":"admin"},status=403)
+manager.call("GET","/api/users",status=403)
 guide.call("PATCH",f"/api/guide-applications/{gid}",{"status":"approved"},status=403)
 admin.call("PATCH",f"/api/guide-applications/{gid}",{"status":"approved"},status=403,csrf=False)
 assert any(a["id"] == gid for a in admin.call("GET","/api/guide-applications?status=pending")["applications"])
@@ -107,6 +109,9 @@ guide.call("GET",f"/api/schedules/{sid}/participants")
 admin.call("PATCH",f"/api/guide-applications/{gid}",{"status":"suspended","remarks":"Review required."})
 guide.call("GET","/api/guides/me/schedules",status=403)
 guide.call("GET",f"/api/schedules/{sid}/participants",status=403)
+assigned = manager.call("GET",f"/api/management/schedules/{sid}")["record"]["guides"]
+assert any(g["id"] == gid and g["verification_status"] == "suspended" for g in assigned)
+assert "guides" not in guide.call("GET",f"/api/schedules/{sid}")["record"]
 guide.call("PATCH",f"/api/tours/{plan['id']}",{"title":"Blocked"},status=403)
 manager.call("POST",f"/api/schedules/{sid}/guides",{"guide_id":gid},status=409)
 guide.call("PUT","/api/guide-application/me",fields,status=409)

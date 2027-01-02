@@ -40,7 +40,7 @@ final class CatalogService
         return $row ?? throw new HttpException(404, 'not_found', 'Record not found.');
     }
 
-    private function enrich(string $kind, array $row): array
+    private function enrich(string $kind, array $row, bool $management = false): array
     {
         if ($kind === 'packages') {
             $row['place_ids'] = array_map('intval', array_column($this->db->fetchAll(
@@ -50,6 +50,7 @@ final class CatalogService
         }
         if ($kind === 'schedules') {
             $row['available_seats'] = max(0, (int) $row['capacity'] - $this->bookings->reserved((int) $row['id']));
+            if ($management) { $row['guides'] = $this->guides->forSchedule((int) $row['id']); }
         }
         return $row;
     }
@@ -87,7 +88,7 @@ final class CatalogService
         if (!$management && $kind === 'packages') { $filters['is_active'] = 1; }
         if (!$management && $kind === 'schedules') { $filters['status'] = 'open'; }
         $rows = $this->models[$kind]->all($filters, $limit, $offset, $kind === 'schedules' && !$management);
-        return array_map(fn ($row) => $this->enrich($kind, $row), $rows);
+        return array_map(fn ($row) => $this->enrich($kind, $row, $management), $rows);
     }
 
     public function get(string $kind, int $id, bool $management = false): array
@@ -102,7 +103,7 @@ final class CatalogService
                 throw new HttpException(404, 'not_found', 'Record not found.');
             }
         }
-        return $this->enrich($kind, $row);
+        return $this->enrich($kind, $row, $management);
     }
 
     private function authorize(string $kind, array $actor, ?array $row): ?int

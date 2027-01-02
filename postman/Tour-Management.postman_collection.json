@@ -4510,7 +4510,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"schedules\": [\n      {\n        \"id\": 1,\n        \"package_id\": 1,\n        \"starts_at\": \"2030-05-01 09:00:00\",\n        \"ends_at\": \"2030-05-01 11:00:00\",\n        \"departure_info\": \"Museum entrance\",\n        \"return_info\": \"Museum entrance\",\n        \"capacity\": 20,\n        \"status\": \"open\",\n        \"available_seats\": 19,\n        \"created_at\": \"2030-01-01 00:00:00\",\n        \"updated_at\": \"2030-01-01 00:00:00\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"schedules\": [\n      {\n        \"id\": 1,\n        \"package_id\": 1,\n        \"starts_at\": \"2030-05-01 09:00:00\",\n        \"ends_at\": \"2030-05-01 11:00:00\",\n        \"departure_info\": \"Museum entrance\",\n        \"return_info\": \"Museum entrance\",\n        \"capacity\": 20,\n        \"status\": \"open\",\n        \"available_seats\": 19,\n        \"created_at\": \"2030-01-01 00:00:00\",\n        \"updated_at\": \"2030-01-01 00:00:00\",\n        \"guides\": [\n          {\n            \"id\": 1,\n            \"full_name\": \"Example Guide\",\n            \"is_active\": 1,\n            \"verification_status\": \"approved\"\n          }\n        ]\n      }\n    ]\n  }\n}"
             }
           ]
         },
@@ -4536,7 +4536,7 @@
                 "{{scheduleId}}"
               ]
             },
-            "description": "Admin or Manager. Read a schedules record including inactive records. "
+            "description": "Admin or Manager. Read a schedules record including inactive records. Management schedules include assigned guides and their current verification status."
           },
           "event": [
             {
@@ -4592,7 +4592,7 @@
                     "{{scheduleId}}"
                   ]
                 },
-                "description": "Admin or Manager. Read a schedules record including inactive records. "
+                "description": "Admin or Manager. Read a schedules record including inactive records. Management schedules include assigned guides and their current verification status."
               },
               "status": "OK",
               "code": 200,
@@ -4603,7 +4603,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"record\": {\n      \"id\": 1,\n      \"package_id\": 1,\n      \"starts_at\": \"2030-05-01 09:00:00\",\n      \"ends_at\": \"2030-05-01 11:00:00\",\n      \"departure_info\": \"Museum entrance\",\n      \"return_info\": \"Museum entrance\",\n      \"capacity\": 20,\n      \"status\": \"open\",\n      \"available_seats\": 19,\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\"\n    }\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"record\": {\n      \"id\": 1,\n      \"package_id\": 1,\n      \"starts_at\": \"2030-05-01 09:00:00\",\n      \"ends_at\": \"2030-05-01 11:00:00\",\n      \"departure_info\": \"Museum entrance\",\n      \"return_info\": \"Museum entrance\",\n      \"capacity\": 20,\n      \"status\": \"open\",\n      \"available_seats\": 19,\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"guides\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Guide\",\n          \"is_active\": 1,\n          \"verification_status\": \"approved\"\n        }\n      ]\n    }\n  }\n}"
             }
           ]
         }

@@ -116,6 +116,17 @@ async function run() {
   await guide.locator('tr').filter({hasText:'City package'}).getByRole('button',{name:'Participants'}).click();
   await dialog(guide).getByText('First Tourist').waitFor();
   await dialog(guide).getByRole('button',{name:'Close',exact:true}).click();
+  await go(admin,'Guide applications');
+  await admin.getByRole('button',{name:'Review application'}).click();
+  await fill(admin,{status:'suspended',remarks:'Review required.'}); await submit(admin);
+  await go(manager,'Schedules');
+  await manager.locator('tr').filter({hasText:'City package'}).getByText('Suspended').waitFor();
+  await guide.reload();
+  await guide.getByRole('heading',{name:'My guide application'}).waitFor();
+  await go(admin,'Guide applications');
+  await admin.getByRole('button',{name:'Review application'}).click();
+  await fill(admin,{status:'approved'}); await submit(admin);
+  await guide.getByRole('button',{name:'Refresh status'}).click();
   await go(customer,'My profile');
   await customer.getByRole('button',{name:'Edit profile'}).click();
   await fill(customer,{full_name:'Updated Customer'}); await submit(customer);

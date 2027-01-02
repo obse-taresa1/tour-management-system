@@ -88,9 +88,12 @@ export function listView(kind, rows, user, refs, filter = '') {
   }
   let columns, cells;
   if (kind === 'schedules' || kind === 'assigned') {
-    columns = ['Package','Departure (UTC)','Availability','Status','Actions'];
+    columns = kind === 'schedules' && staff(user) ? ['Package','Departure (UTC)','Availability','Status','Assigned guides','Actions'] :
+      ['Package','Departure (UTC)','Availability','Status','Actions'];
     cells = r => [h(nameOf(refs.packages,r.package_id,'title')), h(dateLabel(r.starts_at)),
       h((r.available_seats ?? '—') + ' / ' + r.capacity), badge(r.status),
+      ...(kind === 'schedules' && staff(user) ? [(r.guides || []).map(g =>
+        '<div>' + h(g.full_name) + ' ' + badge(g.verification_status) + (!Number(g.is_active) ? ' ' + badge('inactive') : '') + '</div>').join('') || '—'] : []),
       '<div class="actions">' + button('Details','detail',r.id) +
       (edit ? button('Edit','edit',r.id) + button('Assign','assign',r.id) + button('Unassign','unassign',r.id) + button('Delete','delete',r.id,'small danger') : '') +
       (kind === 'assigned' || staff(user) ? button('Participants','participants',r.id) : '') +

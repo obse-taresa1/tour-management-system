@@ -34,6 +34,14 @@ final class Guide
         );
     }
 
+    public function forSchedule(int $scheduleId): array
+    {
+        return $this->db->fetchAll("SELECT g.id, u.full_name, u.is_active, g.verification_status
+            FROM guide_assignments a JOIN guide_profiles g ON g.id = a.guide_id
+            JOIN users u ON u.id = g.user_id WHERE a.schedule_id = :id ORDER BY u.full_name, g.id",
+            ['id' => $scheduleId]);
+    }
+
     public function assigned(int $scheduleId, int $guideId): bool
     {
         return $this->db->fetchOne(

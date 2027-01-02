@@ -117,9 +117,10 @@ for path, row, idvar, extra in [
 ]:
     query = dict(PAGING, **({"plan_id": "Tour plan ID", "search": "Title or description substring"} if path == "packages" else {"package_id": "Package ID"}), **extra)
     add("Management views", "GET", "/api/management/" + path, STAFF, "List all " + path + " including inactive records.",
-        {path: [row]}, query=query)
+        {path: [dict(row, guides=[{"id":1,"full_name":"Example Guide","is_active":1,"verification_status":"approved"}]) if path == "schedules" else row]}, query=query)
     add("Management views", "GET", "/api/management/" + path + "/:id", STAFF, "Read a " + path + " record including inactive records.",
-        {"record": row}, idvar=idvar)
+        {"record": dict(row, guides=[{"id":1,"full_name":"Example Guide","is_active":1,"verification_status":"approved"}]) if path == "schedules" else row}, idvar=idvar,
+        notes="Management schedules include assigned guides and their current verification status." if path == "schedules" else "")
 
 APPLICATION_FIELDS = {"phone_number":"+251911123456", "address":"Addis Ababa", "qualifications":"Licensed guide",
                       "experience_years":3, "languages_spoken":"English, Amharic", "professional_details":"City guide"}

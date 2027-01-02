@@ -1434,7 +1434,15 @@ List all schedules including inactive records.
         "status": "open",
         "available_seats": 19,
         "created_at": "2030-01-01 00:00:00",
-        "updated_at": "2030-01-01 00:00:00"
+        "updated_at": "2030-01-01 00:00:00",
+        "guides": [
+          {
+            "id": 1,
+            "full_name": "Example Guide",
+            "is_active": 1,
+            "verification_status": "approved"
+          }
+        ]
       }
     ]
   }
@@ -1452,6 +1460,8 @@ Read a schedules record including inactive records.
 
 **Path parameters** id (positive integer).
 
+Management schedules include assigned guides and their current verification status.
+
 **Response example**
 
 ~~~json
@@ -1468,7 +1478,15 @@ Read a schedules record including inactive records.
       "status": "open",
       "available_seats": 19,
       "created_at": "2030-01-01 00:00:00",
-      "updated_at": "2030-01-01 00:00:00"
+      "updated_at": "2030-01-01 00:00:00",
+      "guides": [
+        {
+          "id": 1,
+          "full_name": "Example Guide",
+          "is_active": 1,
+          "verification_status": "approved"
+        }
+      ]
     }
   }
 }
