@@ -627,7 +627,7 @@ List tour plans.
 - guide_id - Guide profile ID.
 - search - Title or description substring.
 
-Guides can modify only their own plans. The guide profile ID is assigned by the server.
+Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.
 
 **Response example**
 
@@ -659,7 +659,7 @@ Read one tour plan.
 
 **Path parameters** id (positive integer).
 
-Guides can modify only their own plans. The guide profile ID is assigned by the server.
+Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.
 
 **Response example**
 
@@ -684,10 +684,10 @@ Guides can modify only their own plans. The guide profile ID is assigned by the 
 
 Create a record.
 
-**Access** Tour Guide. **CSRF** Required.
+**Access** Admin, Manager or Tour Guide. **CSRF** Required.
 **Success** 201.
 
-Guides can modify only their own plans. The guide profile ID is assigned by the server.
+Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.
 
 **Request example**
 
@@ -723,12 +723,12 @@ New records include a relative Location header.
 
 Replace editable fields.
 
-**Access** Tour Guide. **CSRF** Required.
+**Access** Admin, Manager or Tour Guide. **CSRF** Required.
 **Success** 200.
 
 **Path parameters** id (positive integer).
 
-Guides can modify only their own plans. The guide profile ID is assigned by the server.
+Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.
 
 **Request example**
 
@@ -762,12 +762,12 @@ Guides can modify only their own plans. The guide profile ID is assigned by the 
 
 Update supplied fields.
 
-**Access** Tour Guide. **CSRF** Required.
+**Access** Admin, Manager or Tour Guide. **CSRF** Required.
 **Success** 200.
 
 **Path parameters** id (positive integer).
 
-Guides can modify only their own plans. The guide profile ID is assigned by the server.
+Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.
 
 **Request example**
 
@@ -800,7 +800,7 @@ Guides can modify only their own plans. The guide profile ID is assigned by the 
 
 Delete an unreferenced record.
 
-**Access** Tour Guide. **CSRF** Required.
+**Access** Admin, Manager or Tour Guide. **CSRF** Required.
 **Success** 200.
 
 **Path parameters** id (positive integer).

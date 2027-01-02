@@ -108,8 +108,9 @@ final class CatalogService
     private function authorize(string $kind, array $actor, ?array $row): ?int
     {
         if ($kind === 'tours') {
+            if (in_array($actor['role'], ['admin', 'manager'], true)) { return null; }
             if ($actor['role'] !== 'tour_guide') {
-                throw new HttpException(403, 'forbidden', 'Only guides can manage their tour plans.');
+                throw new HttpException(403, 'forbidden', 'Tour plan management access required.');
             }
             $guide = $this->required($this->guides->forUser((int) $actor['id']));
             if ($row !== null && (int) $row['guide_id'] !== (int) $guide['id']) {
@@ -125,7 +126,11 @@ final class CatalogService
 
     public function save(string $kind, ?int $id, array $input, array $actor, bool $replace = false): array
     {
-        Input::fields($input, self::FIELDS[$kind]);
+        $fields = self::FIELDS[$kind];
+        if ($kind === 'tours' && $id === null && in_array($actor['role'], ['admin', 'manager'], true)) {
+            $fields[] = 'guide_id';
+        }
+        Input::fields($input, $fields);
         if ($input === []) { Input::fail('body', 'Provide at least one field.'); }
         return $this->db->transaction(function () use ($kind, $id, $input, $actor, $replace): array {
             $model = $this->models[$kind];
@@ -146,7 +151,14 @@ final class CatalogService
                 }
                 $data['image_url'] = $url;
             } elseif ($kind === 'tours') {
-                if ($old === null) { $data['guide_id'] = $guide; }
+                if ($old === null) {
+                    if ($guide === null) {
+                        $guide = Input::integer($data['guide_id'] ?? null, 'guide_id');
+                        $owner = $this->required($this->guides->find($guide, true));
+                        if (!(bool) $owner['is_active']) { Input::fail('guide_id', 'Select an active guide.'); }
+                    }
+                    $data['guide_id'] = $guide;
+                }
                 $data['title'] = Input::text($data['title'] ?? null, 'title', 200);
                 $data['description'] = Input::text($data['description'] ?? null, 'description', 10000);
             } elseif ($kind === 'packages') {

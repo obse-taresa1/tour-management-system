@@ -8,7 +8,7 @@ The final stack is Core PHP with PDO and native PHP sessions, MySQL, and HTML, C
 
 ## Status
 
-The Core PHP backend, authentication, tour management and REST API reference are implemented. Frontend interfaces and external integrations remain for later phases.
+The Core PHP backend, authentication, tour management, REST API reference and responsive role-based frontend are implemented. External integrations remain for later phases.
 
 ## Documentation
 
@@ -20,6 +20,7 @@ The Core PHP backend, authentication, tour management and REST API reference are
 - [Backend foundation](docs/backend-foundation.md)
 - [Authentication and user management](docs/authentication.md)
 - [Core tour management](docs/tour-management.md)
+- [Phase 9 frontend and local launch](docs/frontend.md)
 - [REST API reference](docs/api-reference.md)
 - [Postman setup and API testing](docs/api-testing.md)
 - [MAMP setup and verification](docs/mamp-local-setup.md)

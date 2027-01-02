@@ -43,7 +43,7 @@ return static function (Router $router, array $config): void {
     $customer = new RoleMiddleware(['customer']);
 
     foreach (['places' => $places, 'tours' => $tours, 'packages' => $packages, 'schedules' => $schedules] as $path => $resource) {
-        $role = $path === 'tours' ? $guide : $management;
+        $role = $path === 'tours' ? new RoleMiddleware(['tour_guide', 'manager', 'admin']) : $management;
         $router->add('GET', '/api/' . $path, [$resource, 'index']);
         $router->add('GET', '/api/' . $path . '/:id', [$resource, 'show']);
         $router->add('POST', '/api/' . $path, [$resource, 'create'], [$auth, $role, $csrf]);

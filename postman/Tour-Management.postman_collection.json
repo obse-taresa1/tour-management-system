@@ -2047,7 +2047,7 @@
                 }
               ]
             },
-            "description": "Public. List tour plans. Guides can modify only their own plans. The guide profile ID is assigned by the server."
+            "description": "Public. List tour plans. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation."
           },
           "event": [
             {
@@ -2127,7 +2127,7 @@
                     }
                   ]
                 },
-                "description": "Public. List tour plans. Guides can modify only their own plans. The guide profile ID is assigned by the server."
+                "description": "Public. List tour plans. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation."
               },
               "status": "OK",
               "code": 200,
@@ -2163,7 +2163,7 @@
                 "{{tourId}}"
               ]
             },
-            "description": "Public. Read one tour plan. Guides can modify only their own plans. The guide profile ID is assigned by the server."
+            "description": "Public. Read one tour plan. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation."
           },
           "event": [
             {
@@ -2218,7 +2218,7 @@
                     "{{tourId}}"
                   ]
                 },
-                "description": "Public. Read one tour plan. Guides can modify only their own plans. The guide profile ID is assigned by the server."
+                "description": "Public. Read one tour plan. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation."
               },
               "status": "OK",
               "code": 200,
@@ -2261,7 +2261,7 @@
                 "tours"
               ]
             },
-            "description": "Tour Guide. Create a record. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+            "description": "Admin, Manager or Tour Guide. Create a record. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"City walk\",\n  \"description\": \"Guided city walk\"\n}",
@@ -2334,7 +2334,7 @@
                     "tours"
                   ]
                 },
-                "description": "Tour Guide. Create a record. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+                "description": "Admin, Manager or Tour Guide. Create a record. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"title\": \"City walk\",\n  \"description\": \"Guided city walk\"\n}",
@@ -2387,7 +2387,7 @@
                 "{{tourId}}"
               ]
             },
-            "description": "Tour Guide. Replace editable fields. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+            "description": "Admin, Manager or Tour Guide. Replace editable fields. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"City walk\",\n  \"description\": \"Guided city walk\"\n}",
@@ -2459,7 +2459,7 @@
                     "{{tourId}}"
                   ]
                 },
-                "description": "Tour Guide. Replace editable fields. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+                "description": "Admin, Manager or Tour Guide. Replace editable fields. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"title\": \"City walk\",\n  \"description\": \"Guided city walk\"\n}",
@@ -2512,7 +2512,7 @@
                 "{{tourId}}"
               ]
             },
-            "description": "Tour Guide. Update supplied fields. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+            "description": "Admin, Manager or Tour Guide. Update supplied fields. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Updated city walk\"\n}",
@@ -2584,7 +2584,7 @@
                     "{{tourId}}"
                   ]
                 },
-                "description": "Tour Guide. Update supplied fields. Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+                "description": "Admin, Manager or Tour Guide. Update supplied fields. Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"title\": \"Updated city walk\"\n}",
@@ -2633,7 +2633,7 @@
                 "{{tourId}}"
               ]
             },
-            "description": "Tour Guide. Delete an unreferenced record. Referenced records and schedules with booking history cannot be deleted."
+            "description": "Admin, Manager or Tour Guide. Delete an unreferenced record. Referenced records and schedules with booking history cannot be deleted."
           },
           "event": [
             {
@@ -2692,7 +2692,7 @@
                     "{{tourId}}"
                   ]
                 },
-                "description": "Tour Guide. Delete an unreferenced record. Referenced records and schedules with booking history cannot be deleted."
+                "description": "Admin, Manager or Tour Guide. Delete an unreferenced record. Referenced records and schedules with booking history cannot be deleted."
               },
               "status": "OK",
               "code": 200,

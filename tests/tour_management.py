@@ -103,9 +103,13 @@ manager.call("PATCH", f"/api/places/{pid}", {"description": "Updated museum"})
 manager.call("GET", "/api/places?limit=101", status=422)
 
 plan_data = {"title": "City walk", "description": "Walk through the city"}
-manager.call("POST", "/api/tours", plan_data, status=403)
+manager.call("POST", "/api/tours", plan_data, status=422)
 plan = guide.call("POST", "/api/tours", plan_data, status=201)["record"]
 tid = plan["id"]
+manager_plan = manager.call("POST", "/api/tours", dict(plan_data, guide_id=plan["guide_id"]), status=201)["record"]
+manager.call("PATCH", f"/api/tours/{manager_plan['id']}", {"title": "Managed plan"})
+manager.call("DELETE", f"/api/tours/{manager_plan['id']}")
+guide.call("POST", "/api/tours", dict(plan_data, guide_id=plan["guide_id"]), status=422)
 assert guide.call("GET", "/api/guides/me/tours")["tours"][0]["id"] == tid
 other_guide.call("PATCH", f"/api/tours/{tid}", {"title": "Taken"}, status=403)
 guide.call("PUT", f"/api/tours/{tid}", dict(plan_data, title="City tour"))

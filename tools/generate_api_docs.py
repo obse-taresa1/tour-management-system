@@ -85,7 +85,7 @@ resources = [
     ("Places", "places", "placeId", PLACE, PLACE_BODY, STAFF,
      dict(PAGING, country="Exact country", city="Exact city", search="Name, city or country substring"),
      {"description": "Updated museum"}),
-    ("Tour plans", "tours", "tourId", TOUR, TOUR_BODY, GUIDE,
+    ("Tour plans", "tours", "tourId", TOUR, TOUR_BODY, "Admin, Manager or Tour Guide",
      dict(PAGING, guide_id="Guide profile ID", search="Title or description substring"), {"title": "Updated city walk"}),
     ("Packages", "packages", "packageId", PACKAGE, PACKAGE_BODY, STAFF,
      dict(PAGING, plan_id="Tour plan ID", search="Title or description substring"), {"price_per_person": "30.00"}),
@@ -95,7 +95,7 @@ resources = [
 for folder, path, idvar, row, body, writer, query, patch in resources:
     notes = {
         "places": "Image URL is optional and must use HTTP or HTTPS.",
-        "tours": "Guides can modify only their own plans. The guide profile ID is assigned by the server.",
+        "tours": "Guides can modify only their own plans. Admins and Managers must supply guide_id (an active guide profile ID) when creating a plan. Guide requests omit guide_id, which is assigned by the server. Ownership cannot be changed after creation.",
         "packages": "Provide 1-100 unique place IDs. Price is a decimal string and currency is three uppercase letters. Public reads show active packages.",
         "schedules": "Use future UTC timestamps. Package ID cannot change after creation. Capacity cannot fall below reserved seats. Public reads show future open schedules for active packages.",
     }[path]
