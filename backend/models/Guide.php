@@ -12,7 +12,7 @@ final class Guide
     public function find(int $id, bool $lock = false): ?array
     {
         return $this->db->fetchOne(
-            "SELECT g.id, g.user_id, g.professional_details, g.verification_status, u.full_name, u.is_active
+            "SELECT g.id, g.user_id, g.professional_details, g.qualifications, g.experience_years, g.languages_spoken, g.verification_status, u.full_name, u.is_active
              FROM guide_profiles g JOIN users u ON u.id = g.user_id
              WHERE g.id = :id AND u.role = 'tour_guide'" . ($lock ? ' FOR UPDATE' : ''), ['id' => $id]
         );
@@ -21,9 +21,25 @@ final class Guide
     public function all(int $limit, int $offset): array
     {
         return $this->db->fetchAll(
-            "SELECT g.id, g.user_id, g.professional_details, g.verification_status, u.full_name, u.is_active
+            "SELECT g.id, g.user_id, g.professional_details, g.qualifications, g.experience_years, g.languages_spoken, g.verification_status, u.full_name, u.is_active
              FROM guide_profiles g JOIN users u ON u.id = g.user_id
              WHERE u.role = 'tour_guide' ORDER BY g.id LIMIT " . $limit . ' OFFSET ' . $offset
+        );
+    }
+
+    public function availableForSchedule(array $schedule, int $limit, int $offset): array
+    {
+        return $this->db->fetchAll(
+            "SELECT g.id, g.user_id, g.professional_details, g.qualifications, g.experience_years,
+                    g.languages_spoken, g.verification_status, u.full_name, u.is_active
+             FROM guide_profiles g JOIN users u ON u.id = g.user_id
+             WHERE u.role = 'tour_guide' AND u.is_active = 1 AND g.verification_status = 'approved'
+             AND NOT EXISTS (
+                 SELECT 1 FROM guide_assignments a JOIN tour_schedules s ON s.id = a.schedule_id
+                 WHERE a.guide_id = g.id AND (s.id = :id OR
+                     (s.status <> 'cancelled' AND s.starts_at < :ends AND s.ends_at > :starts))
+             ) ORDER BY u.full_name, g.id LIMIT " . $limit . ' OFFSET ' . $offset,
+            ['id' => $schedule['id'], 'ends' => $schedule['ends_at'], 'starts' => $schedule['starts_at']]
         );
     }
 

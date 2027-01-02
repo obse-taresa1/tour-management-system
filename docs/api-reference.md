@@ -1718,6 +1718,38 @@ Submit every application field. A rejected application returns to pending. Statu
 
 **Possible error statuses** 400, 401, 403, 409, 413, 415, 422, 500, 503.
 
+## Management views
+
+### GET /api/management/overview
+
+Read live operational counts.
+
+**Access** Admin or Manager. **CSRF** Not required.
+**Success** 200.
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "overview": {
+      "destinations": 1,
+      "packages": 1,
+      "upcoming_schedules": 1,
+      "active_schedules": 1,
+      "approved_active_guides": 1,
+      "bookings": 2,
+      "pending_bookings": 1,
+      "confirmed_bookings": 1,
+      "reserved_participants": 3,
+      "guide_attention": 0
+    }
+  }
+}
+~~~
+
+**Possible error statuses** 401, 403, 500, 503.
+
 ## Guides
 
 ### GET /api/guides
@@ -1730,6 +1762,7 @@ List guide profiles.
 **Optional query parameters**
 - limit - Integer 1-100, default 50.
 - offset - Integer 0-10000000, default 0.
+- available_for_schedule_id - Optional schedule ID; returns approved active guides without a conflicting assignment.
 
 guideId is captured only when userId matches a returned guide's user_id.
 
@@ -1743,6 +1776,9 @@ guideId is captured only when userId matches a returned guide's user_id.
         "id": 1,
         "user_id": 2,
         "professional_details": "Licensed guide",
+        "qualifications": "Licensed city guide",
+        "experience_years": 4,
+        "languages_spoken": "English, Amharic",
         "full_name": "Example Guide",
         "is_active": 1,
         "verification_status": "approved"
@@ -1772,6 +1808,9 @@ Read a guide profile.
       "id": 1,
       "user_id": 2,
       "professional_details": "Licensed guide",
+      "qualifications": "Licensed city guide",
+      "experience_years": 4,
+      "languages_spoken": "English, Amharic",
       "full_name": "Example Guide",
       "is_active": 1,
       "verification_status": "approved"

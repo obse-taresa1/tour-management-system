@@ -30,7 +30,7 @@ PACKAGE = {"id": 1, "plan_id": 1, "title": "City walk package", "description": "
 SCHEDULE = {"id": 1, "package_id": 1, "starts_at": "2030-05-01 09:00:00", "ends_at": "2030-05-01 11:00:00",
             "departure_info": "Museum entrance", "return_info": "Museum entrance", "capacity": 20, "status": "open",
             "available_seats": 19, "created_at": "2030-01-01 00:00:00", "updated_at": "2030-01-01 00:00:00"}
-GUIDE_ROW = {"id": 1, "user_id": 2, "professional_details": "Licensed guide", "full_name": "Example Guide", "is_active": 1, "verification_status": "approved"}
+GUIDE_ROW = {"id": 1, "user_id": 2, "professional_details": "Licensed guide", "qualifications": "Licensed city guide", "experience_years": 4, "languages_spoken": "English, Amharic", "full_name": "Example Guide", "is_active": 1, "verification_status": "approved"}
 PARTICIPANT = {"id": 1, "full_name": "Example Tourist"}
 BOOKING = {"id": 1, "user_id": 1, "schedule_id": 1, "status": "pending", "price_per_person": "25.50",
            "currency": "USD", "created_at": "2030-01-01 00:00:00", "updated_at": "2030-01-01 00:00:00",
@@ -139,7 +139,12 @@ add("Guide applications", "GET", "/api/guide-application/me", GUIDE, "Read the s
 add("Guide applications", "PUT", "/api/guide-application/me", GUIDE, "Update or resubmit a pending or rejected application.",
     {"application":APPLICATION}, body=APPLICATION_FIELDS, errors=(409,),
     notes="Submit every application field. A rejected application returns to pending. Status and review fields cannot be supplied.")
-add("Guides", "GET", "/api/guides", STAFF, "List guide profiles.", {"guides": [GUIDE_ROW]}, query=PAGING,
+add("Management views", "GET", "/api/management/overview", STAFF, "Read live operational counts.",
+    {"overview": {"destinations": 1, "packages": 1, "upcoming_schedules": 1, "active_schedules": 1,
+                  "approved_active_guides": 1, "bookings": 2, "pending_bookings": 1, "confirmed_bookings": 1,
+                  "reserved_participants": 3, "guide_attention": 0}})
+add("Guides", "GET", "/api/guides", STAFF, "List guide profiles.", {"guides": [GUIDE_ROW]},
+    query=dict(PAGING, available_for_schedule_id="Optional schedule ID; returns approved active guides without a conflicting assignment"),
     capture={"guideId": "MATCH_GUIDE"}, notes="guideId is captured only when userId matches a returned guide's user_id.")
 add("Guides", "GET", "/api/guides/:id", STAFF, "Read a guide profile.", {"guide": GUIDE_ROW}, idvar="guideId")
 add("Guides", "GET", "/api/guides/me/tours", GUIDE, "List the signed-in guide's plans.", {"tours": [TOUR]}, query=dict(PAGING, search="Title or description substring"), errors=(404,))

@@ -35,3 +35,7 @@ For MAMP local development, see the [MAMP setup guide](docs/mamp-local-setup.md)
 ## Git workflow
 
 Use `main` for stable milestones and `develop` for ongoing work. Create feature branches from `develop`, commit focused changes, and merge through pull requests.
+
+## Manager permissions
+
+See [Manager permissions and integration review](docs/manager-permissions.md) for access rules and dashboard definitions.

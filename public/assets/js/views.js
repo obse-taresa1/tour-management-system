@@ -11,7 +11,7 @@ export const descriptions = {
   tours:'Browse and manage the tour plans behind your packages.',
   packages:'Explore tour packages, pricing and included destinations.',
   schedules:'Manage departures, availability and guide assignments.',
-  guides:'Review guide profiles and manage access through user management.',
+  guides:'Review professional profiles and verification status. Administrators manage verification decisions.',
   bookings:'Review booking requests, participants and status.',
   users:'Manage account roles and access to the workspace.',
   assigned:'Your scheduled departures and their participant lists.',
@@ -78,7 +78,7 @@ export function listView(kind, rows, user, refs, filter = '') {
         kind === 'guides' ? 'Guide profile #' + r.id : 'Tour plan #' + r.id;
       const text = r.description || r.professional_details || '';
       return '<article class="card"><div class="card-top"><span class="stat-icon">' + icon(kind) + '</span>' +
-        (kind === 'packages' ? badge(Number(r.is_active) ? 'active':'inactive') : kind === 'guides' ? badge(Number(r.is_active) ? 'active':'inactive') : '') +
+        (kind === 'packages' ? badge(Number(r.is_active) ? 'active':'inactive') : kind === 'guides' ? badge(r.verification_status) + ' ' + badge(Number(r.is_active) ? 'active':'inactive') : '') +
         '</div><h3 style="margin-top:13px">' + h(title) + '</h3><p><strong>' + h(sub) + '</strong></p><p>' +
         h(text.length > 145 ? text.slice(0,145) + '…' : text) + '</p><div class="actions">' +
         button('Details','detail',r.id) + (edit ? button('Edit','edit',r.id) + button('Delete','delete',r.id,'small danger') : '') +
@@ -93,7 +93,7 @@ export function listView(kind, rows, user, refs, filter = '') {
     cells = r => [h(nameOf(refs.packages,r.package_id,'title')), h(dateLabel(r.starts_at)),
       h((r.available_seats ?? '—') + ' / ' + r.capacity), badge(r.status),
       ...(kind === 'schedules' && staff(user) ? [(r.guides || []).map(g =>
-        '<div>' + h(g.full_name) + ' ' + badge(g.verification_status) + (!Number(g.is_active) ? ' ' + badge('inactive') : '') + '</div>').join('') || '—'] : []),
+        '<div>' + h(g.full_name) + ' ' + badge(g.verification_status) + (!Number(g.is_active) ? ' ' + badge('inactive') : '') + (g.verification_status !== 'approved' || !Number(g.is_active) ? '<br><small>Needs attention</small>' : '') + '</div>').join('') || '—'] : []),
       '<div class="actions">' + button('Details','detail',r.id) +
       (edit ? button('Edit','edit',r.id) + button('Assign','assign',r.id) + button('Unassign','unassign',r.id) + button('Delete','delete',r.id,'small danger') : '') +
       (kind === 'assigned' || staff(user) ? button('Participants','participants',r.id) : '') +
@@ -138,4 +138,28 @@ export function applicationView(a) {
       experience_years:a.experience_years,languages_spoken:a.languages_spoken,professional_biography:a.professional_details}) +
     '<div class="actions" style="margin-top:18px">' + (editable ? button('Edit application','application-edit','','primary') : '') +
     button('Refresh status','application-refresh') + '</div></section>';
+}
+
+export function managerDashboard(overview) {
+  const metrics = [
+    ['Destinations','destinations','places'], ['Tour packages','packages','packages'],
+    ['Upcoming schedules','upcoming_schedules','schedules'], ['Active schedules','active_schedules','schedules'],
+    ['Approved active guides','approved_active_guides','guides'], ['Total bookings','bookings','bookings'],
+    ['Pending bookings','pending_bookings','bookings'], ['Confirmed bookings','confirmed_bookings','bookings'],
+    ['Reserved participants','reserved_participants','bookings']
+  ];
+  return '<section class="hero"><div class="hero-content"><div class="eyebrow">Manager workspace</div>' +
+    '<h1>Plan the next departure</h1><p>Coordinate packages, schedules and guides for every journey.</p>' +
+    '<a class="button" href="#schedules">View schedules ' + icon('arrow') + '</a></div></section>' +
+    '<div class="section-head"><h2>Workspace overview</h2><span class="muted">Live from the API</span></div>' +
+    '<div class="stats">' + metrics.map(([label,key,target]) =>
+      '<a class="stat quick-link" href="#' + target + '"><span class="stat-icon">' + icon(target) +
+      '</span><span><strong>' + h(overview[key]) + '</strong><small>' + h(label) + '</small></span></a>').join('') + '</div>' +
+    (overview.guide_attention ? '<div class="panel"><strong>Guide assignments need attention</strong><p>' +
+      h(overview.guide_attention) + ' upcoming or ongoing assignments have an unavailable guide. ' +
+      '<a href="#schedules">Review schedules</a>.</p></div>' : '') +
+    '<div class="section-head"><h2>Quick access</h2></div><div class="cards">' +
+    navigation({role:'manager'}).filter(k => !['dashboard','profile'].includes(k)).map(k =>
+      '<a class="card quick-link" href="#' + k + '"><span class="stat-icon">' + icon(k) +
+      '</span><h3>' + h(labels[k]) + '</h3><p>' + h(descriptions[k]) + '</p></a>').join('') + '</div>';
 }

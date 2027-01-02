@@ -1,6 +1,6 @@
 import {api, collection, clearCsrf} from './api.js';
 import {h, icon, badge, button, titleCase} from './ui.js';
-import {labels, roleName, staff, navigation, canEdit, heading, dashboard, listView, details, applicationView} from './views.js';
+import {labels, roleName, staff, navigation, canEdit, heading, dashboard, managerDashboard, listView, details, applicationView} from './views.js';
 import {modal, closeModal, authForm, profileForm, passwordForm, userRoleForm, confirmAction,
   resourceForm, bookingForm, peopleForm, assignmentForm, showDetails, showParticipants, applicationEdit, applicationReview} from './forms.js';
 
@@ -94,6 +94,11 @@ async function render() {
       return;
     }
     if (current === 'dashboard') {
+      if (user?.role === 'manager') {
+        const {overview} = await api('management/overview');
+        if (id === generation) content.innerHTML = managerDashboard(overview);
+        return;
+      }
       const metrics = await dashboardMetrics();
       if (id !== generation) return;
       content.innerHTML = dashboard(user, metrics); return;

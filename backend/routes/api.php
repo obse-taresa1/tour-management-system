@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 use Tour\Controllers\AuthController;
+use Tour\Controllers\ManagementController;
+use Tour\Services\ManagementService;
 use Tour\Controllers\BookingController;
 use Tour\Controllers\GuideController;
 use Tour\Controllers\GuideApplicationController;
@@ -42,6 +44,8 @@ return static function (Router $router, array $config): void {
     $guides = new GuideController($catalog);
     $bookings = new BookingController(new BookingService($database));
     $management = new RoleMiddleware(['admin', 'manager']);
+    $overview = new ManagementController(new ManagementService($database));
+    $router->add('GET', '/api/management/overview', [$overview, 'overview'], [$auth, $management]);
     $approved = new ApprovedGuideMiddleware($database);
     $applications = new GuideApplicationController(new GuideApplicationService($database));
     $guide = new RoleMiddleware(['tour_guide']);

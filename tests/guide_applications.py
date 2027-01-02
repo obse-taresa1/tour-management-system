@@ -97,26 +97,55 @@ package = manager.call("POST","/api/packages",{"plan_id":plan["id"],"title":"Wal
 schedule = manager.call("POST","/api/schedules",{"package_id":package["id"],"starts_at":"2090-05-01T09:00:00Z",
     "ends_at":"2090-05-01T10:00:00Z","departure_info":"Museum","return_info":"Museum","capacity":5,"status":"open"},status=201)["record"]
 sid = schedule["id"]
+overview = manager.call("GET","/api/management/overview")["overview"]
+assert overview["destinations"] == 1 and overview["packages"] == 1
+assert overview["upcoming_schedules"] == 1 and overview["active_schedules"] == 1
+assert overview["approved_active_guides"] == 1 and overview["bookings"] == 0
+assert admin.call("GET","/api/management/overview")["overview"] == overview
+customer.call("GET","/api/management/overview",status=403)
+guide.call("GET","/api/management/overview",status=403)
+Client().call("GET","/api/management/overview",status=401)
+manager.call("GET","/api/guides?available_for_schedule_id=0",status=422)
+manager.call("GET","/api/guides?available_for_schedule_id=999999",status=404)
+def available(schedule_id):
+    return manager.call("GET",f"/api/guides?available_for_schedule_id={schedule_id}")["guides"]
+assert [g["id"] for g in available(sid)] == [gid]
+profile = manager.call("GET",f"/api/guides/{gid}")["guide"]
+assert profile["qualifications"] == "Licensed guide" and profile["experience_years"] == 4
+assert "phone_number" not in profile and "address" not in profile
 pending, _, _ = register("pending","tour_guide")
 rejected, _, _ = register("rejected","tour_guide")
 rid = rejected.call("GET","/api/guide-application/me")["application"]["id"]
 pid = pending.call("GET","/api/guide-application/me")["application"]["id"]
 admin.call("PATCH",f"/api/guide-applications/{rid}",{"status":"rejected","remarks":"Incomplete evidence."})
+assert [g["id"] for g in available(sid)] == [gid]
 for unapproved in (pid,rid):
     manager.call("POST",f"/api/schedules/{sid}/guides",{"guide_id":unapproved},status=409)
 manager.call("POST",f"/api/schedules/{sid}/guides",{"guide_id":gid},status=201)
+assert available(sid) == []
+overlap = manager.call("POST","/api/schedules",{"package_id":package["id"],"starts_at":"2090-05-01T09:30:00Z",
+    "ends_at":"2090-05-01T10:30:00Z","departure_info":"Museum","return_info":"Museum","capacity":5},status=201)["record"]["id"]
+assert available(overlap) == []
+manager.call("POST",f"/api/schedules/{overlap}/guides",{"guide_id":gid},status=409)
 guide.call("GET",f"/api/schedules/{sid}/participants")
 admin.call("PATCH",f"/api/guide-applications/{gid}",{"status":"suspended","remarks":"Review required."})
 guide.call("GET","/api/guides/me/schedules",status=403)
 guide.call("GET",f"/api/schedules/{sid}/participants",status=403)
 assigned = manager.call("GET",f"/api/management/schedules/{sid}")["record"]["guides"]
 assert any(g["id"] == gid and g["verification_status"] == "suspended" for g in assigned)
+assert manager.call("GET","/api/management/overview")["overview"]["guide_attention"] == 1
+assert available(sid) == [] and available(overlap) == []
+manager.call("PATCH",f"/api/guide-applications/{gid}",{"status":"approved"},status=403)
+manager.call("PATCH",f"/api/guide-applications/{gid}",{"status":"suspended"},status=403)
 assert "guides" not in guide.call("GET",f"/api/schedules/{sid}")["record"]
 guide.call("PATCH",f"/api/tours/{plan['id']}",{"title":"Blocked"},status=403)
 manager.call("POST",f"/api/schedules/{sid}/guides",{"guide_id":gid},status=409)
 guide.call("PUT","/api/guide-application/me",fields,status=409)
 admin.call("PATCH",f"/api/guide-applications/{gid}",{"status":"approved","remarks":"Review completed."})
 guide.call("GET",f"/api/schedules/{sid}/participants")
+assert manager.call("GET","/api/management/overview")["overview"]["guide_attention"] == 0
+manager.call("DELETE",f"/api/schedules/{sid}/guides/{gid}")
+assert [g["id"] for g in available(sid)] == [gid]
 history = admin.call("GET",f"/api/guide-applications/{gid}")["application"]["review_history"]
 assert [e["new_status"] for e in history] == ["approved","suspended","approved","pending","rejected"]
 print("Guide application, authorization, assignment and review-history checks passed.")

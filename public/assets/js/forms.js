@@ -196,9 +196,12 @@ export function peopleForm(booking, done) {
   });
 }
 export async function assignmentForm(scheduleId, remove, done) {
-  const guides = await collection('guides','guides');
+  const guides = remove ? (await api('management/schedules/' + scheduleId)).record.guides :
+    (await collection('guides','guides',{available_for_schedule_id:scheduleId})).rows;
   modal((remove ? 'Remove guide from ':'Assign guide to ') + 'schedule #' + scheduleId,
-    field('Guide','guide_id','',{choices:[['','Select a guide…'], ...guides.rows.filter(g => remove || (Number(g.is_active) && g.verification_status === 'approved')).map(g => [g.id,g.full_name])]}),
+    (guides.length ? '' : '<p>No ' + (remove ? 'assigned guides' : 'approved, active guides available for this schedule') + '.</p>') +
+    field('Guide','guide_id','',{choices:[['','Select a guide…'], ...guides.map(g =>
+      [g.id,g.full_name + (remove ? ' · ' + g.verification_status : '')])]}),
     async fd => {
       const id = num(fd,'guide_id');
       if (remove) await api('schedules/' + scheduleId + '/guides/' + id,{method:'DELETE'});

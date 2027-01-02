@@ -82,6 +82,9 @@ async function run() {
   await managerRow.getByRole('button',{name:'Role',exact:true}).click();
   await fill(admin,{role:'Manager'}); await submit(admin);
   await login(manager,'ui-manager@example.test');
+  await manager.getByRole('heading',{name:'Workspace overview'}).waitFor();
+  await manager.getByText('Reserved participants',{exact:true}).waitFor();
+  assert.equal(await manager.getByRole('link',{name:'Guide applications'}).count(),0);
   await go(manager,'Destinations');
   await create(manager,'place',{name:'City Museum',city:'Addis Ababa',country:'Ethiopia',description:'<img src=x onerror=alert(1)> Museum'});
   assert.equal(await manager.locator('#list-results img').count(),0);
@@ -119,6 +122,8 @@ async function run() {
   await go(admin,'Guide applications');
   await admin.getByRole('button',{name:'Review application'}).click();
   await fill(admin,{status:'suspended',remarks:'Review required.'}); await submit(admin);
+  await go(manager,'Dashboard','Plan the next departure');
+  await manager.getByText('Guide assignments need attention',{exact:true}).waitFor();
   await go(manager,'Schedules');
   await manager.locator('tr').filter({hasText:'City package'}).getByText('Suspended').waitFor();
   await guide.reload();

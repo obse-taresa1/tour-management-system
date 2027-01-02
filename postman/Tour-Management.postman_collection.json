@@ -4606,6 +4606,97 @@
               "body": "{\n  \"data\": {\n    \"record\": {\n      \"id\": 1,\n      \"package_id\": 1,\n      \"starts_at\": \"2030-05-01 09:00:00\",\n      \"ends_at\": \"2030-05-01 11:00:00\",\n      \"departure_info\": \"Museum entrance\",\n      \"return_info\": \"Museum entrance\",\n      \"capacity\": 20,\n      \"status\": \"open\",\n      \"available_seats\": 19,\n      \"created_at\": \"2030-01-01 00:00:00\",\n      \"updated_at\": \"2030-01-01 00:00:00\",\n      \"guides\": [\n        {\n          \"id\": 1,\n          \"full_name\": \"Example Guide\",\n          \"is_active\": 1,\n          \"verification_status\": \"approved\"\n        }\n      ]\n    }\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "GET /api/management/overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/management/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "management",
+                "overview"
+              ]
+            },
+            "description": "Admin or Manager. Read live operational counts. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [];",
+                  "const missing = required.filter(k => { const v = pm.variables.get(k); return v === undefined || v === null || v === ''; });",
+                  "const blocked = false;",
+                  "const deleteBlocked = false;",
+                  "if (missing.length || blocked || deleteBlocked) {",
+                  "  console.warn('Request skipped. Check required variables and write/delete switches.', missing);",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "pm.test('Success envelope', function () { pm.expect(pm.response.json()).to.have.property('data'); });",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data;",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/management/overview",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "management",
+                    "overview"
+                  ]
+                },
+                "description": "Admin or Manager. Read live operational counts. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"overview\": {\n      \"destinations\": 1,\n      \"packages\": 1,\n      \"upcoming_schedules\": 1,\n      \"active_schedules\": 1,\n      \"approved_active_guides\": 1,\n      \"bookings\": 2,\n      \"pending_bookings\": 1,\n      \"confirmed_bookings\": 1,\n      \"reserved_participants\": 3,\n      \"guide_attention\": 0\n    }\n  }\n}"
+            }
+          ]
         }
       ]
     },
@@ -5209,6 +5300,12 @@
                   "value": "",
                   "description": "Integer 0-10000000, default 0",
                   "disabled": true
+                },
+                {
+                  "key": "available_for_schedule_id",
+                  "value": "",
+                  "description": "Optional schedule ID; returns approved active guides without a conflicting assignment",
+                  "disabled": true
                 }
               ]
             },
@@ -5279,6 +5376,12 @@
                       "value": "",
                       "description": "Integer 0-10000000, default 0",
                       "disabled": true
+                    },
+                    {
+                      "key": "available_for_schedule_id",
+                      "value": "",
+                      "description": "Optional schedule ID; returns approved active guides without a conflicting assignment",
+                      "disabled": true
                     }
                   ]
                 },
@@ -5293,7 +5396,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"guides\": [\n      {\n        \"id\": 1,\n        \"user_id\": 2,\n        \"professional_details\": \"Licensed guide\",\n        \"full_name\": \"Example Guide\",\n        \"is_active\": 1,\n        \"verification_status\": \"approved\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"guides\": [\n      {\n        \"id\": 1,\n        \"user_id\": 2,\n        \"professional_details\": \"Licensed guide\",\n        \"qualifications\": \"Licensed city guide\",\n        \"experience_years\": 4,\n        \"languages_spoken\": \"English, Amharic\",\n        \"full_name\": \"Example Guide\",\n        \"is_active\": 1,\n        \"verification_status\": \"approved\"\n      }\n    ]\n  }\n}"
             }
           ]
         },
@@ -5384,7 +5487,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"guide\": {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"professional_details\": \"Licensed guide\",\n      \"full_name\": \"Example Guide\",\n      \"is_active\": 1,\n      \"verification_status\": \"approved\"\n    }\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"guide\": {\n      \"id\": 1,\n      \"user_id\": 2,\n      \"professional_details\": \"Licensed guide\",\n      \"qualifications\": \"Licensed city guide\",\n      \"experience_years\": 4,\n      \"languages_spoken\": \"English, Amharic\",\n      \"full_name\": \"Example Guide\",\n      \"is_active\": 1,\n      \"verification_status\": \"approved\"\n    }\n  }\n}"
             }
           ]
         },

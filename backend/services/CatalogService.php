@@ -266,8 +266,11 @@ final class CatalogService
                 }
                 return;
             }
-            if (!(bool) $guide['is_active'] || $guide['verification_status'] !== 'approved' || $schedule['status'] === 'cancelled') {
-                throw new HttpException(409, 'guide_unavailable', 'Guide or schedule is unavailable.');
+            if (!(bool) $guide['is_active'] || $guide['verification_status'] !== 'approved') {
+                throw new HttpException(409, 'guide_unavailable', 'Only approved, active guides can be assigned.');
+            }
+            if ($schedule['status'] === 'cancelled') {
+                throw new HttpException(409, 'guide_unavailable', 'A cancelled schedule cannot receive a guide.');
             }
             $this->checkOverlap($guideId, $scheduleId, $schedule['starts_at'], $schedule['ends_at']);
             $this->guides->assign($scheduleId, $guideId);
@@ -276,8 +279,14 @@ final class CatalogService
 
     public function guideList(array $query): array
     {
-        Input::fields($query, ['limit', 'offset']);
-        return $this->guides->all(...Input::pagination($query));
+        Input::fields($query, ['limit', 'offset', 'available_for_schedule_id']);
+        [$limit, $offset] = Input::pagination($query);
+        if (isset($query['available_for_schedule_id'])) {
+            $id = Input::integer($query['available_for_schedule_id'], 'available_for_schedule_id');
+            $schedule = $this->required($this->models['schedules']->find($id));
+            return $schedule['status'] === 'cancelled' ? [] : $this->guides->availableForSchedule($schedule, $limit, $offset);
+        }
+        return $this->guides->all($limit, $offset);
     }
 
     public function guide(int $id): array
