@@ -19,6 +19,7 @@ The Core PHP backend, authentication, tour management, REST API reference and re
 - [MySQL schema](database/tour_management.sql)
 - [Backend foundation](docs/backend-foundation.md)
 - [Authentication and user management](docs/authentication.md)
+- [Guide applications and database migration](docs/guide-applications.md)
 - [Core tour management](docs/tour-management.md)
 - [Phase 9 frontend and local launch](docs/frontend.md)
 - [REST API reference](docs/api-reference.md)
@@ -26,6 +27,8 @@ The Core PHP backend, authentication, tour management, REST API reference and re
 - [MAMP setup and verification](docs/mamp-local-setup.md)
 
 ## Configuration
+
+Apply the [guide application migration](docs/guide-applications.md) after the baseline schema and before running the updated application.
 
 For MAMP local development, see the [MAMP setup guide](docs/mamp-local-setup.md). Copy backend/config/local.example.php to the ignored backend/config/local.php and configure your database. The .env.example file lists supported environment variables and is not loaded automatically. The backend foundation guide also covers XAMPP and hosting precautions.
 

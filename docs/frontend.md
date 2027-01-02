@@ -22,9 +22,9 @@ Open http://127.0.0.1:8000/. The development router serves the frontend assets a
 
 | Role | Available workflows |
 | --- | --- |
-| Administrator | Dashboard, users and roles, guide profiles, places, tour plans, packages, schedules, assignments, bookings and profile |
+| Administrator | Dashboard, users and roles, guide application review, guide profiles, places, tour plans, packages, schedules, assignments, bookings and profile |
 | Manager | Dashboard, tour plans, packages, schedules, guide assignments, places, bookings and profile |
-| Tour guide | Dashboard, own tour plans, assigned schedules, participant lists and profile |
+| Tour guide | Application status and profile; approved guides also access the dashboard, own tour plans, assigned schedules and participant lists |
 | Customer | Dashboard, destinations, tour and package details, booking requests, booking history and profile |
 | Guest | Browse destinations, plans and active packages, register as a customer or guide, and sign in |
 

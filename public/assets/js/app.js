@@ -1,16 +1,17 @@
 import {api, collection, clearCsrf} from './api.js';
 import {h, icon, badge, button, titleCase} from './ui.js';
-import {labels, roleName, staff, navigation, canEdit, heading, dashboard, listView, details} from './views.js';
+import {labels, roleName, staff, navigation, canEdit, heading, dashboard, listView, details, applicationView} from './views.js';
 import {modal, closeModal, authForm, profileForm, passwordForm, userRoleForm, confirmAction,
-  resourceForm, bookingForm, peopleForm, assignmentForm, showDetails, showParticipants} from './forms.js';
+  resourceForm, bookingForm, peopleForm, assignmentForm, showDetails, showParticipants, applicationEdit, applicationReview} from './forms.js';
 
 const content = document.querySelector('#content');
 const nav = document.querySelector('#navigation');
 const sidebar = document.querySelector('#sidebar');
 const menu = document.querySelector('#menu-toggle');
-let user = null, current = 'dashboard', rows = [], refs = {}, search = '', generation = 0, toastTimer;
+let user = null, current = 'dashboard', rows = [], refs = {}, search = '', statusFilter = '', generation = 0, toastTimer;
 const listPaths = {places:'places',tours:'tours',packages:'packages',schedules:'management/schedules',
-  guides:'guides',bookings:'bookings',users:'users',assigned:'guides/me/schedules'};
+  guides:'guides',bookings:'bookings',users:'users',assigned:'guides/me/schedules',applications:'guide-applications'};
+let application = null;
 
 function toast(message) {
   const el = document.querySelector('#toast'); el.textContent = message; el.classList.add('show');
@@ -34,6 +35,9 @@ function shell() {
 }
 function resolveRoute() {
   const requested = location.hash.slice(1) || 'dashboard';
+  if (user?.role === 'tour_guide' && user.verification_status !== 'approved') {
+    current = requested === 'profile' ? 'profile' : 'application'; return;
+  }
   current = navigation(user).includes(requested) ? requested : 'dashboard';
 }
 async function refreshUser() {
@@ -70,9 +74,25 @@ async function dashboardMetrics() {
 }
 async function render() {
   const id = ++generation;
-  resolveRoute(); shell(); toggleMenu(false); search = ''; rows = []; refs = {};
+  if (user?.role === 'tour_guide') {
+    try {
+      application = (await api('guide-application/me')).application;
+      user.verification_status = application.verification_status;
+    } catch (error) {
+      user.verification_status = 'pending';
+      application = null;
+      if (id === generation) toast(error.message);
+    }
+    if (id !== generation) return;
+  } else { application = null; }
+  resolveRoute(); shell(); toggleMenu(false); search = ''; statusFilter = ''; rows = []; refs = {};
   content.innerHTML = '<p class="loading">Loading workspace…</p>';
   try {
+    if (current === 'application') {
+      content.innerHTML = application ? applicationView(application) :
+        '<div class="error-box"><p>Unable to load the application.</p>' + button('Try again','application-refresh') + '</div>';
+      return;
+    }
     if (current === 'dashboard') {
       const metrics = await dashboardMetrics();
       if (id !== generation) return;
@@ -100,7 +120,8 @@ async function render() {
     const create = canEdit(kind,user) ? '<button class="button primary" data-action="create">' + icon('plus') + ' Create ' +
       h({places:'place',tours:'tour plan',packages:'package',schedules:'schedule'}[kind]) + '</button>' : '';
     content.innerHTML = heading(kind,create) + '<div class="toolbar"><input id="list-search" type="search" placeholder="Search ' +
-      h(labels[kind].toLowerCase()) + '…" aria-label="Search ' + h(labels[kind]) + '"></div>' +
+      h(labels[kind].toLowerCase()) + '…" aria-label="Search ' + h(labels[kind]) + '">' + (kind === 'applications' ? '<select id="application-filter" aria-label="Filter by status"><option value="">All statuses</option>' +
+        ['pending','approved','rejected','suspended'].map(s => '<option value="' + s + '">' + titleCase(s) + '</option>').join('') + '</select>' : '') + '</div>' +
       (result.truncated ? '<p class="hint">Showing the first 2,000 records.</p>' : '') +
       '<div id="list-results"></div>';
     updateList();
@@ -112,10 +133,13 @@ async function render() {
 }
 function updateList() {
   const target = document.querySelector('#list-results');
-  if (target) target.innerHTML = listView(current,rows,user,refs,search);
+  if (target) target.innerHTML = listView(current, statusFilter ? rows.filter(r => r.verification_status === statusFilter) : rows,user,refs,search);
 }
 document.addEventListener('input', event => {
   if (event.target.id === 'list-search') { search = event.target.value; updateList(); }
+});
+document.addEventListener('change', event => {
+  if (event.target.id === 'application-filter') { statusFilter = event.target.value; updateList(); }
 });
 function record(id) {
   const item = rows.find(r => String(r.id) === String(id));
@@ -137,7 +161,12 @@ document.addEventListener('click', async event => {
       await api('auth/logout',{method:'POST'}); clearCsrf(); user = null;
       location.hash = '#dashboard'; await render(); toast('Signed out.'); return;
     }
-    if (action === 'retry') return await render();
+    if (action === 'retry' || action === 'application-refresh') return await render();
+    if (action === 'application-edit') return applicationEdit(application, () => done('Application submitted.'));
+    if (action === 'review-application') {
+      const result = await api('guide-applications/' + id);
+      return applicationReview(result.application, () => done('Review recorded.'));
+    }
     if (action === 'profile-edit') return profileForm(user, async () => { await refreshUser(); await done(); });
     if (action === 'password') return passwordForm(() => done('Password changed.'));
     if (action === 'create') return await resourceForm(current,null,() => done('Record created.'),user);

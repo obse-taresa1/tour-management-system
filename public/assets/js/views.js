@@ -3,7 +3,8 @@ import {h, icon, titleCase, badge, button, dateLabel} from './ui.js';
 export const labels = {
   dashboard:'Dashboard', places:'Destinations', tours:'Tour plans', packages:'Tour packages',
   schedules:'Schedules', guides:'Tour guides', bookings:'Bookings', users:'User management',
-  assigned:'Assigned tours', profile:'My profile', participants:'Participants'
+  assigned:'Assigned tours', profile:'My profile', participants:'Participants',
+  applications:'Guide applications', application:'My guide application'
 };
 export const descriptions = {
   places:'Explore destinations and the places that make each journey unique.',
@@ -14,14 +15,17 @@ export const descriptions = {
   bookings:'Review booking requests, participants and status.',
   users:'Manage account roles and access to the workspace.',
   assigned:'Your scheduled departures and their participant lists.',
-  profile:'Update your account details and password.'
+  profile:'Update your account details and password.',
+  applications:'Review guide submissions and manage verification decisions.',
+  application:'View your application status and review messages.'
 };
 export const roleName = role => ({admin:'Administrator', manager:'Manager', tour_guide:'Tour guide', customer:'Customer'}[role] || 'Guest');
 export const staff = user => ['admin','manager'].includes(user?.role);
 export function navigation(user) {
-  if (user?.role === 'admin') return ['dashboard','users','guides','places','tours','packages','schedules','bookings','profile'];
+  if (user?.role === 'admin') return ['dashboard','users','applications','guides','places','tours','packages','schedules','bookings','profile'];
   if (user?.role === 'manager') return ['dashboard','tours','packages','schedules','guides','places','bookings','profile'];
-  if (user?.role === 'tour_guide') return ['dashboard','tours','assigned','profile'];
+  if (user?.role === 'tour_guide') return user.verification_status === 'approved' ?
+    ['dashboard','tours','assigned','application','profile'] : ['application','profile'];
   return ['dashboard','places','packages','tours', ...(user ? ['bookings','profile'] : [])];
 }
 export function canEdit(kind, user) {
@@ -61,6 +65,11 @@ export function listView(kind, rows, user, refs, filter = '') {
   const shown = rows.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
   if (!shown.length) return '<div class="empty"><h2>No results</h2><p>' +
     (q ? 'Try a different search.' : 'There are no records to display yet.') + '</p></div>';
+  if (kind === 'applications') {
+    return '<div class="cards">' + shown.map(r => '<article class="card"><div class="card-top"><h3>' +
+      h(r.full_name) + '</h3>' + badge(r.verification_status) + '</div><p>' + h(r.email) +
+      '</p><div class="actions">' + button('Review application','review-application',r.id) + '</div></article>').join('') + '</div>';
+  }
   if (['places','tours','packages','guides'].includes(kind)) {
     return '<div class="cards">' + shown.map(r => {
       const title = r.name || r.title || r.full_name || 'Record #' + r.id;
@@ -109,4 +118,21 @@ export function details(record) {
   return '<dl class="details">' + Object.entries(record).filter(([key]) => !omit.includes(key)).map(([key,value]) =>
     '<dt>' + h(titleCase(key)) + '</dt><dd>' + h(Array.isArray(value) ? value.map(v => typeof v === 'object' ? v.full_name || v.id : v).join(', ') :
       typeof value === 'boolean' ? (value ? 'Yes':'No') : value ?? '—') + '</dd>').join('') + '</dl>';
+}
+
+export function applicationView(a) {
+  const messages = {
+    pending:'Your application is awaiting administrator review. Guide operations become available after approval.',
+    approved:'Your application is approved. You can access your guide workspace.',
+    rejected:'Your application was rejected. Update the details and submit it for another review.',
+    suspended:'Your guide access is suspended. Contact an administrator for assistance.'
+  };
+  const editable = ['pending','rejected'].includes(a.verification_status);
+  return heading('application') + '<section class="panel"><div class="section-head"><h2>Application status</h2>' +
+    badge(a.verification_status) + '</div><p>' + h(messages[a.verification_status]) + '</p>' +
+    (a.admin_remarks ? '<p><strong>Administrator remarks</strong><br>' + h(a.admin_remarks) + '</p>' : '') +
+    details({phone_number:a.phone_number,address:a.address,qualifications:a.qualifications,
+      experience_years:a.experience_years,languages_spoken:a.languages_spoken,professional_biography:a.professional_details}) +
+    '<div class="actions" style="margin-top:18px">' + (editable ? button('Edit application','application-edit','','primary') : '') +
+    button('Refresh status','application-refresh') + '</div></section>';
 }

@@ -112,7 +112,11 @@ final class CatalogService
             if ($actor['role'] !== 'tour_guide') {
                 throw new HttpException(403, 'forbidden', 'Tour plan management access required.');
             }
-            $guide = $this->required($this->guides->forUser((int) $actor['id']));
+            $profile = $this->required($this->guides->forUser((int) $actor['id']));
+            $guide = $this->required($this->guides->find((int) $profile['id'], true));
+            if (!(bool) $guide['is_active'] || $guide['verification_status'] !== 'approved') {
+                throw new HttpException(403, 'guide_not_approved', 'Guide approval is required for this operation.');
+            }
             if ($row !== null && (int) $row['guide_id'] !== (int) $guide['id']) {
                 throw new HttpException(403, 'forbidden', 'This plan belongs to another guide.');
             }
@@ -155,7 +159,9 @@ final class CatalogService
                     if ($guide === null) {
                         $guide = Input::integer($data['guide_id'] ?? null, 'guide_id');
                         $owner = $this->required($this->guides->find($guide, true));
-                        if (!(bool) $owner['is_active']) { Input::fail('guide_id', 'Select an active guide.'); }
+                        if (!(bool) $owner['is_active'] || $owner['verification_status'] !== 'approved') {
+                            Input::fail('guide_id', 'Select an approved, active guide.');
+                        }
                     }
                     $data['guide_id'] = $guide;
                 }
@@ -259,7 +265,7 @@ final class CatalogService
                 }
                 return;
             }
-            if (!(bool) $guide['is_active'] || $schedule['status'] === 'cancelled') {
+            if (!(bool) $guide['is_active'] || $guide['verification_status'] !== 'approved' || $schedule['status'] === 'cancelled') {
                 throw new HttpException(409, 'guide_unavailable', 'Guide or schedule is unavailable.');
             }
             $this->checkOverlap($guideId, $scheduleId, $schedule['starts_at'], $schedule['ends_at']);

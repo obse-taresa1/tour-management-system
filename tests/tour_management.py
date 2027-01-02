@@ -55,9 +55,10 @@ class Client:
         return result["user"]
     def register(self, email, password, role="customer"):
         self.csrf()
-        body = {"full_name": "Test " + role, "email": email, "password": password, "role": role}
+        body = {"full_name": "Test " + role, "email": email, "password": password, "password_confirmation": password, "role": role}
         if role == "tour_guide":
-            body["professional_details"] = "Test licence"
+            body.update(professional_details="Test licence", phone_number="+251911123456", address="Addis Ababa",
+                        qualifications="Licensed guide", experience_years=3, languages_spoken="Amharic, English")
         return self.call("POST", "/api/auth/register", body, status=201)["user"]
 
 suffix = secrets.token_hex(5)
@@ -77,6 +78,8 @@ guide.login(email("guide"), password)
 other_guide = Client()
 other_guide.register(email("other-guide"), password, "tour_guide")
 other_guide.login(email("other-guide"), password)
+for application in admin.call("GET", "/api/guide-applications?status=pending")["applications"]:
+    admin.call("PATCH", f"/api/guide-applications/{application['id']}", {"status": "approved"})
 manager = Client()
 manager_user = manager.register(email("manager"), password)
 admin.call("PATCH", f"/api/users/{manager_user['id']}/role", {"role": "manager"})

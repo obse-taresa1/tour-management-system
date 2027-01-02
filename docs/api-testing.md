@@ -1,6 +1,6 @@
 # API testing
 
-The [REST reference](api-reference.md) describes the 51 registered operations. The [Postman collection](../postman/Tour-Management.postman_collection.json) and [local environment](../postman/Tour-Management-local.postman_environment.json) contain request examples, response examples, status tests and session token handling.
+The [REST reference](api-reference.md) describes the 56 registered operations. The [Postman collection](../postman/Tour-Management.postman_collection.json) and [local environment](../postman/Tour-Management-local.postman_environment.json) contain request examples, response examples, status tests and session token handling.
 
 ## Postman setup
 
@@ -10,7 +10,7 @@ The [REST reference](api-reference.md) describes the 51 registered operations. T
 4. Set loginEmail and loginPassword privately for the account you intend to use. Send POST /api/auth/login. The response updates the token and the cookie jar holds the session.
 5. Send the desired request. Switch accounts by logging out, fetching a new CSRF token, and logging in again.
 
-For registration, set registerName, registerEmail, registerPassword and registerRole. Use customer or tour_guide. Guide registration also needs guideDetails. Profile updates use profileName and profileEmail. Password changes use currentPassword and newPassword. Keep these values in your local environment and do not export or share populated secrets.
+For registration, set registerName, registerEmail, registerPassword and registerRole. Use customer or tour_guide. Guide registration also needs the guide application variables described in [Guide applications](guide-applications.md). Profile updates use profileName and profileEmail. Password changes use currentPassword and newPassword. Keep these values in your local environment and do not export or share populated secrets.
 
 Write requests are skipped unless allowWrites is the text true. Delete requests additionally require allowDeletes to be the text true. Use a disposable database for writes. The collection captures IDs from successful creation responses. GET /api/guides can capture guideId when its user_id matches userId. Check IDs and the selected account before editing or deleting records. For scheduled tours, adjust the sample UTC dates to a future date.
 

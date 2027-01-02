@@ -100,7 +100,7 @@ Register a customer or tour guide.
 **Access** Public. **CSRF** Required.
 **Success** 201.
 
-Role defaults to customer. A tour_guide also requires professional_details. Passwords must be 12-72 bytes.
+Role defaults to customer. Password confirmation is required. Tour guides also require phone_number, address, qualifications, experience_years, languages_spoken and professional_details (biography). Guide applications start pending. Passwords must be 12-72 bytes.
 
 **Request example**
 
@@ -109,6 +109,7 @@ Role defaults to customer. A tour_guide also requires professional_details. Pass
   "full_name": "Example Tourist",
   "email": "tourist@example.test",
   "password": "Example passphrase 123!",
+  "password_confirmation": "Example passphrase 123!",
   "role": "customer"
 }
 ~~~
@@ -221,7 +222,7 @@ Update the current profile.
 **Access** Signed-in user. **CSRF** Required.
 **Success** 200.
 
-Full name and email are required. Guides may also supply professional_details.
+Full name and email are required. Guide application fields are managed through the guide application endpoint.
 
 **Request example**
 
@@ -1475,6 +1476,230 @@ Read a schedules record including inactive records.
 
 **Possible error statuses** 401, 403, 404, 422, 500, 503.
 
+## Guide applications
+
+### GET /api/guide-applications
+
+List guide applications.
+
+**Access** Admin. **CSRF** Not required.
+**Success** 200.
+
+**Optional query parameters**
+- limit - Integer 1-100, default 50.
+- offset - Integer 0-10000000, default 0.
+- status - pending, approved, rejected or suspended.
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "applications": [
+      {
+        "id": 1,
+        "user_id": 2,
+        "full_name": "Example Guide",
+        "email": "guide@example.test",
+        "is_active": 1,
+        "phone_number": "+251911123456",
+        "address": "Addis Ababa",
+        "qualifications": "Licensed guide",
+        "experience_years": 3,
+        "languages_spoken": "English, Amharic",
+        "professional_details": "City guide",
+        "verification_status": "pending",
+        "admin_remarks": null,
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "created_at": "2030-01-01 00:00:00",
+        "updated_at": "2030-01-01 00:00:00"
+      }
+    ]
+  }
+}
+~~~
+
+**Possible error statuses** 401, 403, 422, 500, 503.
+
+### GET /api/guide-applications/:id
+
+Read an application and its review history.
+
+**Access** Admin. **CSRF** Not required.
+**Success** 200.
+
+**Path parameters** id (positive integer).
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "application": {
+      "id": 1,
+      "user_id": 2,
+      "full_name": "Example Guide",
+      "email": "guide@example.test",
+      "is_active": 1,
+      "phone_number": "+251911123456",
+      "address": "Addis Ababa",
+      "qualifications": "Licensed guide",
+      "experience_years": 3,
+      "languages_spoken": "English, Amharic",
+      "professional_details": "City guide",
+      "verification_status": "pending",
+      "admin_remarks": null,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "created_at": "2030-01-01 00:00:00",
+      "updated_at": "2030-01-01 00:00:00",
+      "review_history": []
+    }
+  }
+}
+~~~
+
+**Possible error statuses** 401, 403, 404, 422, 500, 503.
+
+### PATCH /api/guide-applications/:id
+
+Review or change a guide's verification status.
+
+**Access** Admin. **CSRF** Required.
+**Success** 200.
+
+**Path parameters** id (positive integer).
+
+Pending may be approved or rejected, approved may be suspended, and suspended may be approved. Rejection and suspension require remarks. Approval requires a complete application and active account.
+
+**Request example**
+
+~~~json
+{
+  "status": "approved"
+}
+~~~
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "application": {
+      "id": 1,
+      "user_id": 2,
+      "full_name": "Example Guide",
+      "email": "guide@example.test",
+      "is_active": 1,
+      "phone_number": "+251911123456",
+      "address": "Addis Ababa",
+      "qualifications": "Licensed guide",
+      "experience_years": 3,
+      "languages_spoken": "English, Amharic",
+      "professional_details": "City guide",
+      "verification_status": "approved",
+      "admin_remarks": null,
+      "reviewed_by": 1,
+      "reviewed_at": null,
+      "created_at": "2030-01-01 00:00:00",
+      "updated_at": "2030-01-01 00:00:00"
+    }
+  }
+}
+~~~
+
+**Possible error statuses** 400, 401, 403, 404, 409, 413, 415, 422, 500, 503.
+
+### GET /api/guide-application/me
+
+Read the signed-in guide's application.
+
+**Access** Tour Guide. **CSRF** Not required.
+**Success** 200.
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "application": {
+      "id": 1,
+      "user_id": 2,
+      "full_name": "Example Guide",
+      "email": "guide@example.test",
+      "is_active": 1,
+      "phone_number": "+251911123456",
+      "address": "Addis Ababa",
+      "qualifications": "Licensed guide",
+      "experience_years": 3,
+      "languages_spoken": "English, Amharic",
+      "professional_details": "City guide",
+      "verification_status": "pending",
+      "admin_remarks": null,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "created_at": "2030-01-01 00:00:00",
+      "updated_at": "2030-01-01 00:00:00"
+    }
+  }
+}
+~~~
+
+**Possible error statuses** 401, 403, 500, 503.
+
+### PUT /api/guide-application/me
+
+Update or resubmit a pending or rejected application.
+
+**Access** Tour Guide. **CSRF** Required.
+**Success** 200.
+
+Submit every application field. A rejected application returns to pending. Status and review fields cannot be supplied.
+
+**Request example**
+
+~~~json
+{
+  "phone_number": "+251911123456",
+  "address": "Addis Ababa",
+  "qualifications": "Licensed guide",
+  "experience_years": 3,
+  "languages_spoken": "English, Amharic",
+  "professional_details": "City guide"
+}
+~~~
+
+**Response example**
+
+~~~json
+{
+  "data": {
+    "application": {
+      "id": 1,
+      "user_id": 2,
+      "full_name": "Example Guide",
+      "email": "guide@example.test",
+      "is_active": 1,
+      "phone_number": "+251911123456",
+      "address": "Addis Ababa",
+      "qualifications": "Licensed guide",
+      "experience_years": 3,
+      "languages_spoken": "English, Amharic",
+      "professional_details": "City guide",
+      "verification_status": "pending",
+      "admin_remarks": null,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "created_at": "2030-01-01 00:00:00",
+      "updated_at": "2030-01-01 00:00:00"
+    }
+  }
+}
+~~~
+
+**Possible error statuses** 400, 401, 403, 409, 413, 415, 422, 500, 503.
+
 ## Guides
 
 ### GET /api/guides
@@ -1501,7 +1726,8 @@ guideId is captured only when userId matches a returned guide's user_id.
         "user_id": 2,
         "professional_details": "Licensed guide",
         "full_name": "Example Guide",
-        "is_active": 1
+        "is_active": 1,
+        "verification_status": "approved"
       }
     ]
   }
@@ -1529,7 +1755,8 @@ Read a guide profile.
       "user_id": 2,
       "professional_details": "Licensed guide",
       "full_name": "Example Guide",
-      "is_active": 1
+      "is_active": 1,
+      "verification_status": "approved"
     }
   }
 }
@@ -1914,4 +2141,4 @@ Provide 1-1000 participants. Staff may edit pending or confirmed bookings before
 
 ## Postman
 
-Import postman/Tour-Management.postman_collection.json and postman/Tour-Management-local.postman_environment.json. Select the environment and run the CSRF request before login. Set loginEmail and loginPassword locally for the required role. Postman must retain cookies for the base URL. Use a disposable database for write requests. Set allowWrites to the text true and, separately, allowDeletes to the text true only when intended. For guide registration set registerRole to tour_guide and provide guideDetails. The collection captures IDs from creation responses; check them before any update or delete. The guide ID is a profile ID. No credentials are included.
+Import postman/Tour-Management.postman_collection.json and postman/Tour-Management-local.postman_environment.json. Select the environment and run the CSRF request before login. Set loginEmail and loginPassword locally for the required role. Postman must retain cookies for the base URL. Use a disposable database for write requests. Set allowWrites to the text true and, separately, allowDeletes to the text true only when intended. For guide registration set registerRole to tour_guide and populate all guide application variables. An administrator must approve the application before guide operations are available. The collection captures IDs from creation responses; check them before any update or delete. The guide ID is a profile ID. No credentials are included.

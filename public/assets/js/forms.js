@@ -47,11 +47,20 @@ dialog.addEventListener('change', event => {
   if (event.target.name === 'role') toggleGuideDetails(event.target.value);
 });
 function toggleGuideDetails(role) {
-  const block = dialog.querySelector('[data-guide-details]');
+  const block = dialog.querySelector('[data-application-fields], [data-guide-details]');
   if (!block) return;
   block.hidden = role !== 'tour_guide';
-  const input = block.querySelector('textarea');
-  input.required = !block.hidden; input.disabled = block.hidden;
+  block.querySelectorAll('input,textarea').forEach(input => {
+    input.required = !block.hidden; input.disabled = block.hidden;
+  });
+}
+function applicationFields(r = {}) {
+  return field('Phone number','phone_number',r.phone_number,{max:40,type:'tel'}) +
+    field('Address','address',r.address,{max:500}) +
+    field('Guide qualifications','qualifications',r.qualifications,{type:'textarea',max:2000}) +
+    field('Years of experience','experience_years',r.experience_years ?? '',{type:'number',min:0,max:80}) +
+    field('Languages spoken','languages_spoken',r.languages_spoken,{max:1000,hint:'Separate languages with commas.'}) +
+    field('Professional biography','professional_details',r.professional_details,{type:'textarea',max:10000});
 }
 const guideDetails = () => '<div data-guide-details hidden>' +
   field('Professional details','professional_details','',{type:'textarea',required:false,max:10000}) + '</div>';
@@ -66,16 +75,19 @@ export function authForm(mode, done, switchMode) {
     field('Email address','email','',{type:'email',max:254,autocomplete:'email'}) +
     field('Password','password','',{type:'password',autocomplete:register ? 'new-password':'current-password',
       hint:register ? 'Use 12–72 bytes.' : ''}) +
-    (register ? field('Account type','role','customer',{choices:roles.slice(0,2)}) + guideDetails() : '') +
+    (register ? field('Confirm password','password_confirmation','',{type:'password',autocomplete:'new-password'}) +
+      field('Account type','role','customer',{choices:roles.slice(0,2)}) +
+      '<div class="form-grid" data-application-fields hidden>' + applicationFields() + '</div>' : '') +
     '<div class="muted">' + (register ? 'Already registered? ':'New to Waypoint? ') +
     button(register ? 'Sign in':'Create account', register ? 'switch-login':'switch-register') + '</div>';
   modal(register ? 'Create account':'Sign in', body, async fd => {
     const data = values(fd);
-    if (register && data.role !== 'tour_guide') delete data.professional_details;
+    if (register && data.password !== data.password_confirmation) throw new Error('Passwords do not match.');
+    if (register && data.role === 'tour_guide') data.experience_years = Number(data.experience_years);
     await ensureCsrf();
     if (register) {
       await api('auth/register',{method:'POST',body:data});
-      switchMode('login', 'Account created. Sign in to continue.');
+      switchMode('login', data.role === 'tour_guide' ? 'Application submitted. Sign in to view its status.' : 'Account created. Sign in to continue.');
       return false;
     }
     const result = await api('auth/login',{method:'POST',body:data});
@@ -85,9 +97,7 @@ export function authForm(mode, done, switchMode) {
 }
 export function profileForm(user, done) {
   modal('Edit profile', field('Full name','full_name',user.full_name,{max:160}) +
-    field('Email address','email',user.email,{type:'email',max:254}) +
-    (user.role === 'tour_guide' ? field('Professional details','professional_details',user.professional_details || '',
-      {type:'textarea',max:10000}) : ''), async fd => {
+    field('Email address','email',user.email,{type:'email',max:254}), async fd => {
     await api('auth/profile',{method:'PATCH',body:values(fd)}); await done();
   });
 }
@@ -119,7 +129,7 @@ export async function resourceForm(kind, record, done, user) {
     let owner = '';
     if (!editing && ['admin','manager'].includes(user?.role)) {
       const guides = await collection('guides','guides');
-      owner = field('Owning guide','guide_id','',{choices:choices(guides.rows.filter(g => Number(g.is_active)), 'full_name')});
+      owner = field('Owning guide','guide_id','',{choices:choices(guides.rows.filter(g => Number(g.is_active) && g.verification_status === 'approved'), 'full_name')});
     }
     body = owner + field('Title','title',r.title,{max:200}) + field('Description','description',r.description,{type:'textarea',max:10000});
   } else if (kind === 'packages') {
@@ -188,7 +198,7 @@ export function peopleForm(booking, done) {
 export async function assignmentForm(scheduleId, remove, done) {
   const guides = await collection('guides','guides');
   modal((remove ? 'Remove guide from ':'Assign guide to ') + 'schedule #' + scheduleId,
-    field('Guide','guide_id','',{choices:[['','Select a guide…'], ...guides.rows.filter(g => remove || g.is_active).map(g => [g.id,g.full_name])]}),
+    field('Guide','guide_id','',{choices:[['','Select a guide…'], ...guides.rows.filter(g => remove || (Number(g.is_active) && g.verification_status === 'approved')).map(g => [g.id,g.full_name])]}),
     async fd => {
       const id = num(fd,'guide_id');
       if (remove) await api('schedules/' + scheduleId + '/guides/' + id,{method:'DELETE'});
@@ -205,3 +215,27 @@ export async function showParticipants(id) {
       h(p.booking_id) + '</div></div>').join('') + '</div>' : '<p>No reserved participants for this departure.</p>');
 }
 export {clearCsrf};
+
+export function applicationEdit(application, done) {
+  modal('Complete guide application', applicationFields(application), async fd => {
+    const data = values(fd); data.experience_years = Number(data.experience_years);
+    await api('guide-application/me',{method:'PUT',body:data}); await done();
+  }, 'Submit application');
+}
+export function applicationReview(application, done) {
+  const allowed = {pending:['approved','rejected'],approved:['suspended'],suspended:['approved']};
+  const options = allowed[application.verification_status] || [];
+  const history = (application.review_history || []).map(e =>
+    '<p class="hint">' + h(e.previous_status + ' â†’ ' + e.new_status + ' Â· ' + e.reviewer_name + ' Â· ' + e.created_at) +
+    (e.remarks ? '<br>' + h(e.remarks) : '') + '</p>').join('');
+  const info = details({full_name:application.full_name,email:application.email,phone_number:application.phone_number,
+    address:application.address,qualifications:application.qualifications,experience_years:application.experience_years,
+    languages_spoken:application.languages_spoken,professional_biography:application.professional_details,
+    status:application.verification_status,remarks:application.admin_remarks,reviewed_at:application.reviewed_at});
+  modal('Guide application Â· ' + application.full_name, info + (history ? '<h3>Review history</h3>' + history : '') +
+    (options.length ? field('Decision','status','',{choices:[['','Select a decisionâ€¦'],...options.map(s => [s,s]) ]}) +
+      field('Remarks','remarks','',{type:'textarea',required:false,max:2000,hint:'Required for rejection or suspension.'}) : ''),
+    options.length ? async fd => {
+      await api('guide-applications/' + application.id,{method:'PATCH',body:values(fd)}); await done();
+    } : null, 'Record decision');
+}

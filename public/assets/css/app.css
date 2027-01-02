@@ -783,3 +783,6 @@ dialog::backdrop {
     padding: 15px;
   }
 }
+
+.badge.approved { background: #dceee0; color: #285a39; }
+.badge.suspended { background: #f6e0dc; color: #87352d; }

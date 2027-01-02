@@ -193,7 +193,7 @@ final class BookingService
         $this->required($this->schedules->find($scheduleId));
         if (!$this->staff($actor)) {
             $guide = $actor['role'] === 'tour_guide' ? $this->guides->forUser((int) $actor['id']) : null;
-            if (!$guide || !$this->guides->assigned($scheduleId, (int) $guide['id'])) {
+            if (!$guide || $guide['verification_status'] !== 'approved' || !$this->guides->assigned($scheduleId, (int) $guide['id'])) {
                 throw new HttpException(403, 'forbidden', 'Only assigned guides or management can view this list.');
             }
         }

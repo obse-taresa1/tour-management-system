@@ -35,8 +35,9 @@ async function run() {
   }
   async function register(p,email,name,role='Customer') {
     await p.getByRole('button',{name:'Create account'}).click();
-    await fill(p,{full_name:name,email,password,role});
-    if (role === 'Tour guide') await fill(p,{professional_details:'City guide and historian'});
+    await fill(p,{full_name:name,email,password,password_confirmation:password,role});
+    if (role === 'Tour guide') await fill(p,{phone_number:'+251911123456',address:'Addis Ababa',
+      qualifications:'Licensed guide',experience_years:'3',languages_spoken:'English',professional_details:'City guide and historian'});
     await dialog(p).locator('[type=submit]').click();
     await dialog(p).getByRole('heading',{name:'Sign in'}).waitFor();
   }
@@ -58,6 +59,17 @@ async function run() {
   const guide = await page();
   await register(guide,'ui-guide@example.test','UI Guide','Tour guide');
   await login(guide,'ui-guide@example.test');
+  await guide.getByRole('heading',{name:'My guide application'}).waitFor();
+  await go(admin,'Guide applications');
+  await admin.getByRole('button',{name:'Review application'}).click();
+  await fill(admin,{status:'rejected',remarks:'Please confirm your qualifications.'}); await submit(admin);
+  await guide.getByRole('button',{name:'Refresh status'}).click();
+  await guide.getByText('Please confirm your qualifications.').waitFor();
+  await guide.getByRole('button',{name:'Edit application'}).click();
+  await fill(guide,{qualifications:'Licensed city guide'}); await submit(guide);
+  await admin.getByRole('button',{name:'Review application'}).click();
+  await fill(admin,{status:'approved'}); await submit(admin);
+  await guide.getByRole('button',{name:'Refresh status'}).click();
   await go(guide,'Tour plans');
   await create(guide,'tour plan',{title:'Guide city walk',description:'A guided city walk'});
   const customer = await page();
@@ -115,6 +127,6 @@ async function run() {
   await customer.getByRole('button',{name:'Sign out'}).click();
   await customer.getByRole('heading',{name:'Discover your next tour'}).waitFor();
   assert.deepEqual(errors,[]);
-  console.log('Phase 9 browser workflows passed for Admin, Manager, Guide and Customer, including mobile navigation.');
+  console.log('Guide verification and role browser workflows passed for Admin, Manager, Guide and Customer, including mobile navigation.');
 }
 run().catch(e => { console.error(e.message); process.exitCode=1; }).finally(async () => { if (browser) await browser.close(); });

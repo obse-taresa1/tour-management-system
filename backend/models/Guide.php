@@ -12,7 +12,7 @@ final class Guide
     public function find(int $id, bool $lock = false): ?array
     {
         return $this->db->fetchOne(
-            "SELECT g.id, g.user_id, g.professional_details, u.full_name, u.is_active
+            "SELECT g.id, g.user_id, g.professional_details, g.verification_status, u.full_name, u.is_active
              FROM guide_profiles g JOIN users u ON u.id = g.user_id
              WHERE g.id = :id AND u.role = 'tour_guide'" . ($lock ? ' FOR UPDATE' : ''), ['id' => $id]
         );
@@ -21,7 +21,7 @@ final class Guide
     public function all(int $limit, int $offset): array
     {
         return $this->db->fetchAll(
-            "SELECT g.id, g.user_id, g.professional_details, u.full_name, u.is_active
+            "SELECT g.id, g.user_id, g.professional_details, g.verification_status, u.full_name, u.is_active
              FROM guide_profiles g JOIN users u ON u.id = g.user_id
              WHERE u.role = 'tour_guide' ORDER BY g.id LIMIT " . $limit . ' OFFSET ' . $offset
         );
@@ -30,7 +30,7 @@ final class Guide
     public function forUser(int $userId): ?array
     {
         return $this->db->fetchOne(
-            'SELECT id, user_id, professional_details FROM guide_profiles WHERE user_id = :id', ['id' => $userId]
+            'SELECT id, user_id, professional_details, verification_status FROM guide_profiles WHERE user_id = :id', ['id' => $userId]
         );
     }
 

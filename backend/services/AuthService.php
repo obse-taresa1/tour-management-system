@@ -62,23 +62,27 @@ final class AuthService
 
     public function register(array $data): array
     {
-        $this->fields($data, ['full_name', 'email', 'password', 'role', 'professional_details']);
+        $guideFields = ['phone_number','address','qualifications','experience_years','languages_spoken','professional_details'];
+        $this->fields($data, array_merge(['full_name', 'email', 'password', 'password_confirmation', 'role'], $guideFields));
         [$name, $email] = $this->identity($data);
         $password = $this->password($data['password'] ?? null);
+        if (!is_string($data['password_confirmation'] ?? null) || $password !== $data['password_confirmation']) {
+            throw new HttpException(422, 'password_mismatch', 'Password confirmation does not match.');
+        }
         $role = $data['role'] ?? 'customer';
         if (!in_array($role, ['customer', 'tour_guide'], true)) {
             throw new HttpException(422, 'invalid_role', 'Registration is available for customers and tour guides.');
         }
-        $details = $role === 'tour_guide' ? $this->details($data['professional_details'] ?? null) : null;
-        if ($role === 'customer' && array_key_exists('professional_details', $data)) {
-            throw new HttpException(422, 'validation_failed', 'Professional details are for tour guides.');
+        if ($role === 'tour_guide') { GuideApplicationService::validate($data); }
+        if ($role === 'customer' && array_intersect(array_keys($data), $guideFields) !== []) {
+            throw new HttpException(422, 'validation_failed', 'Guide application fields are for tour guides.');
         }
         $hash = password_hash($password, PASSWORD_DEFAULT);
         try {
-            return $this->database->transaction(function () use ($name, $email, $hash, $role, $details): array {
+            return $this->database->transaction(function () use ($name, $email, $hash, $role, $data): array {
                 $id = $this->users->create($name, $email, $hash, $role);
-                if ($details !== null) {
-                    $this->users->saveGuideDetails($id, $details);
+                if ($role === 'tour_guide') {
+                    (new GuideApplicationService($this->database))->create($id, $data);
                 }
                 return User::publicData($this->users->findById($id));
             });
@@ -108,19 +112,13 @@ final class AuthService
 
     public function updateProfile(int $id, array $data): array
     {
-        $this->fields($data, ['full_name', 'email', 'professional_details']);
+        $this->fields($data, ['full_name', 'email']);
         [$name, $email] = $this->identity($data);
         try {
-            return $this->database->transaction(function () use ($id, $name, $email, $data): array {
+            return $this->database->transaction(function () use ($id, $name, $email): array {
                 $user = $this->requireUser($id);
                 if (!(bool) $user['is_active']) {
                     throw new HttpException(401, 'unauthenticated', 'Authentication required.');
-                }
-                if (array_key_exists('professional_details', $data)) {
-                    if ($user['role'] !== 'tour_guide') {
-                        throw new HttpException(422, 'validation_failed', 'Professional details are for tour guides.');
-                    }
-                    $this->users->saveGuideDetails($id, $this->details($data['professional_details']));
                 }
                 $this->users->updateProfile($id, $name, $email);
                 return User::publicData($this->users->findById($id));
@@ -194,6 +192,9 @@ final class AuthService
                 throw new HttpException(403, 'forbidden', 'Administrator access required.');
             }
             $user = $this->requireUser($id);
+            if ($this->users->hasGuideProfile($id) && array_key_exists('professional_details', $data)) {
+                throw new HttpException(409, 'guide_profile_exists', 'Existing guide applications cannot be edited through role management.');
+            }
             if ($role !== 'tour_guide' && $this->users->hasGuideProfile($id)) {
                 throw new HttpException(409, 'guide_profile_exists', 'A guide with a profile cannot be assigned another role.');
             }
@@ -206,7 +207,7 @@ final class AuthService
                 throw new HttpException(422, 'validation_failed', 'Professional details are required for a tour guide.');
             }
             $this->users->setRole($id, $role);
-            if ($details !== null) {
+            if ($details !== null && !$this->users->hasGuideProfile($id)) {
                 $this->users->saveGuideDetails($id, $details);
             }
             return User::publicData($this->users->findById($id));
