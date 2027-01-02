@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+
+namespace Tour\Models;
+
+use Tour\Core\Database;
+
+final class Guide
+{
+    public function __construct(private Database $db) {}
+
+    public function find(int $id, bool $lock = false): ?array
+    {
+        return $this->db->fetchOne(
+            "SELECT g.id, g.user_id, g.professional_details, u.full_name, u.is_active
+             FROM guide_profiles g JOIN users u ON u.id = g.user_id
+             WHERE g.id = :id AND u.role = 'tour_guide'" . ($lock ? ' FOR UPDATE' : ''), ['id' => $id]
+        );
+    }
+
+    public function all(int $limit, int $offset): array
+    {
+        return $this->db->fetchAll(
+            "SELECT g.id, g.user_id, g.professional_details, u.full_name, u.is_active
+             FROM guide_profiles g JOIN users u ON u.id = g.user_id
+             WHERE u.role = 'tour_guide' ORDER BY g.id LIMIT " . $limit . ' OFFSET ' . $offset
+        );
+    }
+
+    public function forUser(int $userId): ?array
+    {
+        return $this->db->fetchOne(
+            'SELECT id, user_id, professional_details FROM guide_profiles WHERE user_id = :id', ['id' => $userId]
+        );
+    }
+
+    public function assigned(int $scheduleId, int $guideId): bool
+    {
+        return $this->db->fetchOne(
+            'SELECT guide_id FROM guide_assignments WHERE schedule_id = :schedule AND guide_id = :guide',
+            ['schedule' => $scheduleId, 'guide' => $guideId]
+        ) !== null;
+    }
+
+    public function assign(int $scheduleId, int $guideId): void
+    {
+        $this->db->execute('INSERT INTO guide_assignments (schedule_id, guide_id) VALUES (:schedule, :guide)',
+            ['schedule' => $scheduleId, 'guide' => $guideId]);
+    }
+
+    public function unassign(int $scheduleId, int $guideId): int
+    {
+        return $this->db->execute('DELETE FROM guide_assignments WHERE schedule_id = :schedule AND guide_id = :guide',
+            ['schedule' => $scheduleId, 'guide' => $guideId]);
+    }
+
+    public function schedules(int $guideId): array
+    {
+        return $this->db->fetchAll(
+            'SELECT s.* FROM tour_schedules s JOIN guide_assignments a ON a.schedule_id = s.id
+             WHERE a.guide_id = :id ORDER BY s.starts_at, s.id', ['id' => $guideId]
+        );
+    }
+}

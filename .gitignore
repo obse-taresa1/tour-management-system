@@ -1,10 +1,11 @@
-node_modules/
+# Private configuration and logs
 .env
 .env.*
 !.env.example
+/backend/config/local.php
 *.log
-coverage/
-.nyc_output/
+
+# Editor and operating system files
 .DS_Store
 Thumbs.db
 .vscode/

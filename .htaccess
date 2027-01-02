@@ -1,0 +1,3 @@
+# The project root contains private PHP, SQL and Git files.
+# Serve only public/ through a document root or the explicit override there.
+Require all denied
